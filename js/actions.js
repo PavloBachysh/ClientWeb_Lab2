@@ -22,8 +22,13 @@ export function updateFavoriteCount(counter, list) {
 
 function toggleFavorite(button) {
   const pressed = button.getAttribute("aria-pressed") === "true";
-  button.setAttribute("aria-pressed", String(!pressed));
-  button.setAttribute("aria-label", pressed ? "У вибране" : "Прибрати з вибраного");
+  const nextPressed = !pressed;
+  const label = nextPressed ? "У вибраному" : "У вибране";
+
+  button.setAttribute("aria-pressed", String(nextPressed));
+  button.classList.toggle("is-favorite", nextPressed);
+  button.textContent = label;
+  button.setAttribute("aria-label", nextPressed ? "Прибрати з вибраного" : "У вибране");
 }
 
 function toggleDescription(button, card) {
@@ -34,7 +39,11 @@ function toggleDescription(button, card) {
   }
 
   const expanded = button.getAttribute("aria-expanded") === "true";
-  button.setAttribute("aria-expanded", String(!expanded));
+  const nextExpanded = !expanded;
+  const label = nextExpanded ? "Сховати опис" : "Показати опис";
+
+  button.setAttribute("aria-expanded", String(nextExpanded));
   panel.hidden = expanded;
-  button.setAttribute("aria-label", expanded ? "Показати опис" : "Сховати опис");
+  button.textContent = label;
+  button.setAttribute("aria-label", label);
 }

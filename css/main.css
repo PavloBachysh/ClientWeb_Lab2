@@ -657,7 +657,7 @@
   .catalog__item{
     display: grid;
     grid-template-rows: subgrid;
-    grid-row: span 6;
+    grid-row: span 7;
     min-inline-size: 0;
   }
 
@@ -677,7 +677,7 @@
     position: relative;
     display: grid;
     grid-template-rows: subgrid;
-    grid-row: span 6;
+    grid-row: span 7;
     row-gap: var(--space-s);
     min-inline-size: 0;
     padding: var(--space-m);
