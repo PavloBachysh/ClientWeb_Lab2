@@ -2,7 +2,8 @@ import {
   formatCategory,
   formatDate,
   formatDuration,
-  formatWatched
+  formatWatched,
+  formatSeasons
 } from "./format.js";
 
 export function readItemId(search) {
@@ -220,7 +221,7 @@ function createSeasonsTable(item) {
 
   const head = document.createElement("thead");
   const headRow = document.createElement("tr");
-  ["Сезон/Випуск", "Рік", "Кількість епізодів/Тривалість"].forEach((label, index) => {
+  ["Сезон/Випуск", "Рік", "Кількість епізодів"].forEach((label, index) => {
     const cell = document.createElement("th");
     cell.scope = "col";
     cell.textContent = label;
@@ -254,9 +255,9 @@ function createSeasonRow(season) {
 
   const lengthCell = document.createElement("td");
   lengthCell.className = "data-table__number";
-  const rawValue = season.durationMinutes ?? season.episodesCount ?? season.episodes ?? "";
+  const rawValue = season.durationMinutes ??  season.episodes ?? "";
   const formattedText =
-    typeof rawValue === "number" ? formatDuration(rawValue) : String(rawValue);
+    typeof rawValue === "number" ? formatSeasons(rawValue) : String(rawValue);
   lengthCell.append(dataValue(rawValue, formattedText));
 
   row.append(name, yearCell, lengthCell);

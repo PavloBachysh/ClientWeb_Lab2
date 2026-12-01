@@ -35,7 +35,14 @@ const foundForms = {
   few: "записи",
   many: "записів",
   other: "записи"
-}
+};
+
+const seasonForms = {
+  one: "серія",
+  few: "серії",
+  many: "серій",
+  other: "серії"
+};
 
 export function formatDate(isoDate) {
   return dateFormat.format(new Date(isoDate));
@@ -47,6 +54,10 @@ export function formatNumber(value) {
 
 export function formatDuration(minutes) {
   return `${numberFormat.format(minutes)} ${pluralize(minutes, minuteForms)}`;
+}
+
+export function formatSeasons(count) {
+  return `${numberFormat.format(count)} ${pluralize(count, seasonForms)}`;
 }
 
 export function formatCategory(category) {

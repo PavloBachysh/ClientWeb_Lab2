@@ -152,25 +152,36 @@
           <h2 id="item-review-title">Відгук</h2>
           <p>Залиште свій відгук про фільм</p>
 
+          <div id="review-errors" class="form-errors" tabindex="-1" hidden></div>
+          <p id="review-status" class="form__status" aria-live="polite" hidden></p>
+
           <form class="form" id="review-form" action="details.html#review" method="get">
             <p class="form__field">
               <label class="form__label" for="review-author">Ім'я</label>
-              <input id="review-author" name="authorName" type="text" autocomplete="name" minlength="2" maxlength="80" required>
+              <input id="review-author" name="authorName" type="text" autocomplete="name" minlength="2" maxlength="80" required
+                aria-describedby="review-author-hint review-author-error">
+              <span class="form__hint" id="review-author-hint">Від 2 до 80 символів.</span>
+              <span id="review-author-error" class="form__error"></span>
             </p>
 
             <p class="form__field">
               <label class="form__label" for="review-email">Електронна пошта</label>
-              <input id="review-email" name="authorEmail" type="email" autocomplete="email" required>
+              <input id="review-email" name="authorEmail" type="email" autocomplete="email" required
+                aria-describedby="review-email-error">
+              <span id="review-email-error" class="form__error"></span>
             </p>
 
             <p class="form__field">
               <label class="form__label" for="review-phone">Телефон</label>
               <input id="review-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="13"
-                pattern="^\+380\d{9}$" aria-describedby="phone-hint">
+                pattern="^\+380\d{9}$"
+                data-pattern-message="Введіть номер у форматі +380 і 9 цифр, наприклад +380501112233"
+                aria-describedby="phone-hint review-phone-error">
+              <span class="form__hint" id="phone-hint">Необов'язково. Формат: +380 і 9 цифр, наприклад +380501112233.</span>
+              <span id="review-phone-error" class="form__error"></span>
             </p>
-            <p class="form__hint" id="phone-hint">Необов'язково. Формат: +380 і 9 цифр, наприклад +380501112233.</p>
 
-            <fieldset class="form__group">
+            <fieldset class="form__group" aria-describedby="rating-error">
               <legend class="form__legend">Ваша оцінка</legend>
               <div class="form__choices">
                 <p class="form__field form__field--choice">
@@ -189,36 +200,46 @@
                   <label class="form__label"><input type="radio" name="rating" value="5"> 5</label>
                 </p>
               </div>
+              <span id="rating-error" class="form__error"></span>
             </fieldset>
 
             <p class="form__field">
               <label class="form__label" for="recommendation">Чи рекомендуєте ви цей фільм?</label>
-              <input id="recommendation" name="recommendation" type="range" min="0" max="5" step="1" value="3" aria-describedby="recommendation-hint">
+              <input id="recommendation" name="recommendation" type="range" min="0" max="5" step="1" value="3"
+                aria-describedby="recommendation-hint recommendation-error">
+              <span class="form__hint" id="recommendation-hint">0 — не рекомендую, 5 — обов'язково подивитися.</span>
+              <span id="recommendation-error" class="form__error"></span>
             </p>
-            <p class="form__hint" id="recommendation-hint">0 — не рекомендую, 5 — обов'язково подивитися.</p>
 
             <p class="form__field">
               <label class="form__label" for="review-with">З ким ви дивились фільм?</label>
-              <input list="review-with-list" id="review-with" name="with" required>
+              <input list="review-with-list" id="review-with" name="with" maxlength="40" required
+                aria-describedby="review-with-hint review-with-error">
               <datalist id="review-with-list">
                 <option value="Друзі">
                 <option value="Сім'я">
                 <option value="Партнер(ка)">
                 <option value="Самостійно">
               </datalist>
+              <span class="form__hint" id="review-with-hint">Оберіть варіант зі списку або введіть власний (до 40 символів).</span>
+              <span id="review-with-error" class="form__error"></span>
             </p>
 
             <p class="form__field">
               <label class="form__label" for="review-comment">Ваш відгук</label>
-              <textarea id="review-comment" name="comment" minlength="10" maxlength="500" rows="4" aria-describedby="review-comment-hint"></textarea>
+              <textarea id="review-comment" name="comment" minlength="10" maxlength="500" rows="4"
+                aria-describedby="review-comment-hint review-comment-error"></textarea>
+              <span class="form__hint" id="review-comment-hint">Якщо пишете коментар — мінімум 10 символів, максимум 500.</span>
+              <span id="review-comment-error" class="form__error"></span>
             </p>
-            <p class="form__hint" id="review-comment-hint">Якщо пишете коментар - мінімум 10 символів, максимум 500.</p>
 
             <p class="form__field form__field--choice">
               <label class="form__label" for="review-consent">
-                <input id="review-consent" name="consent" type="checkbox" value="yes" required>
+                <input id="review-consent" name="consent" type="checkbox" value="yes" required
+                  aria-describedby="review-consent-error">
                 Я погоджуюсь з правилами публікації відгуків.
               </label>
+              <span id="review-consent-error" class="form__error"></span>
             </p>
 
             <p class="form__actions">
