@@ -25,6 +25,7 @@ export function filterByCategory(items, category) {
 }
 
 export function compareByTitle(a, b) {
+    // return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
   return titleCollator.compare(a.title, b.title);
 }
 

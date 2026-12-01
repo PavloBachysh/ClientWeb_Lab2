@@ -73,6 +73,32 @@ export function runChecks() {
     findItem(items, "missing-id") === null,
     "Expected null for non-existent id"
   );
+  console.assert(
+    pluralize(0, movieForms) === "фільмів",
+    "Expected 'фільмів' for 0"
+  );
+  console.assert(
+    pluralize(4, movieForms) === "фільми",
+    "Expected 'фільми' for 4"
+  );
+  console.assert(
+    pluralize(12, movieForms) === "фільмів",
+    "Expected 'фільмів' for 12"
+  );
+
+  console.assert(
+    formatCategory("fantasy") === "Фантастика",
+    `Unexpected category format: ${formatCategory("fantasy")}`
+  );
+  console.assert(
+    formatCategory("unknown-category") === "unknown-category",
+    `Unexpected fallback category format: ${formatCategory("unknown-category")}`
+  );
+
+  console.assert(
+    findItem(items, "m13")?.title === "Аватар",
+    "Expected to find item m13"
+  );
 
   console.log("Усі перевірки пройдено успішно");
 }

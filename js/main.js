@@ -9,6 +9,7 @@ import { formatFilterCategory, formatFoundCount } from "./format.js";
 import { renderStats } from "./stats.js";
 
 const SEARCH_DELAY_MS = 250;
+let searchRuns = 0;
 
 
 const list = requireElement(document, ".catalog__list");
@@ -41,6 +42,8 @@ function updatePage() {
 }
 
 const renderQuery = debounce(() => {
+  searchRuns += 1;
+  console.log("[debounce] виклик №", searchRuns, "| запит:", form.elements.query.value);
   state = readFilterState(form);
   updatePage();
 }, SEARCH_DELAY_MS);
