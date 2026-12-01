@@ -11,7 +11,9 @@ const categoryLabels = {
   comedy: "Комедія",
   fantasy: "Фантастика",
   detective: "Детектив",
-  horror: "Хорор"
+  horror: "Хорор",
+  action: "Екшн",
+  thriller: "Трилер"
 };
 
 const filmForms = {
