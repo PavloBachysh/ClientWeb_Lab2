@@ -83,6 +83,7 @@ export function calculateStats(items) {
 
   return {
     count: acc.count,
+    total: acc.total,
     average: acc.count === 0 ? null : acc.total / acc.count,
     min: acc.count === 0 ? null : acc.min,
     max: acc.count === 0 ? null : acc.max,
