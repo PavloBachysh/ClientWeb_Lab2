@@ -10,7 +10,7 @@ export function matchesQuery(item, query) {
     return true;
   }
   return normalize(item.title).includes(needle)
-    || normalize(item.description).includes(needle);
+    || normalize(item.shortDescription).includes(needle);
 }
 
 export function filterByQuery(items, query) {

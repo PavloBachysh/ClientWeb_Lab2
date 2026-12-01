@@ -26,6 +26,8 @@
       </ul>
     </nav>
 
+    <p class="favorites" aria-live="polite"></p>
+
     <search class="site-search">
       <form class="site-search__form" action="index.html" method="get" role="search">
         <label class="site-search__label" for="search_field">Пошук фільмів</label>
@@ -39,14 +41,18 @@
     <section id="menu" aria-labelledby="menu-title">
       <h1 id="menu-title">Фільми</h1>
 
-<form class="filters" action="index.html" method="get">
+<form class="filters" id="catalog-filters" action="index.html" method="get">
         <p class="filters__field">
           <label class="filters__label" for="filter-q">Пошук за назвою</label>
-          <input class="filters__control" id="filter-q" name="q" type="search" placeholder="Наприклад, Interstellar...">
+          <input class="filters__control" id="filter-q" name="query" type="search" placeholder="Наприклад, Interstellar...">
         </p>
 
         <p class="filters__field">
-          <label class="filters__label" for="sort">Сортувати</label>
+          <span class="filters__heading">
+            <label class="filters__label" for="sort">Сортувати</label>
+            <button class="filters__reset" type="button" data-action="reset-sort" hidden>Скинути</button>
+          </span>
+
           <select class="filters__control" id="sort" name="sort">
             <option value="name-asc" selected>За назвою</option>
             <option value="year-asc">За роком: спочатку старі</option>
@@ -97,7 +103,7 @@
         </p>
       </form>
 
-<p class="favorites" aria-live="polite"></p>
+<p class="catalog__count visually-hidden" aria-live="polite"></p>
 
       <ul class="catalog__list"></ul>
 

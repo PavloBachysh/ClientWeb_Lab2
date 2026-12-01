@@ -1,4 +1,5 @@
 import { createCard } from "./card.js";
+import { createHighlightedText } from "./highlight.js";
 
 export function createEmptyState() {
   const item = document.createElement("li");
