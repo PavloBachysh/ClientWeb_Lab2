@@ -47,5 +47,8 @@ export function createCard(item, template, pageHref) {
   status.classList.add(item.watched ? "status--watched" : "status--unwatched");
   status.textContent = formatWatched(item.watched);
 
+  const detailsLink = card.querySelector(".card__details-link");
+  detailsLink.href = detailsUrl;
+
   return listItem;
 }

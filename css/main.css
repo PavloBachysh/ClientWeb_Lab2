@@ -588,6 +588,10 @@
     margin-block-end: var(--space-s);
   }
 
+  .filters__reset[hidden] {
+    display: none;
+  }
+
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -903,6 +907,7 @@
     grid-column: 1 / -1;
   }
 
+
   .item-photo,
   .item-specs {
     min-inline-size: 0;
@@ -932,6 +937,10 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-m);
     background: var(--color-surface);
+  }
+
+  .specs--full {
+    grid-template-columns: minmax(6rem, max-content) 1fr;
   }
 
   .specs__pair {

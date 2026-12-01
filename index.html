@@ -26,6 +26,8 @@
       </ul>
     </nav>
 
+    <p class="favorites" aria-live="polite"></p>
+
     <search class="site-search">
       <form class="site-search__form" action="index.html" method="get" role="search">
         <label class="site-search__label" for="search_field">Пошук фільмів</label>
@@ -39,21 +41,30 @@
     <section id="menu" aria-labelledby="menu-title">
       <h1 id="menu-title">Фільми</h1>
 
-<form class="filters" action="index.html" method="get">
+<form class="filters" id="catalog-filters" action="index.html" method="get">
         <p class="filters__field">
           <label class="filters__label" for="filter-q">Пошук за назвою</label>
-          <input class="filters__control" id="filter-q" name="q" type="search" placeholder="Наприклад, Interstellar...">
+          <input class="filters__control" id="filter-q" name="query" type="search" placeholder="Наприклад, Interstellar...">
         </p>
 
         <p class="filters__field">
-          <label class="filters__label" for="sort">Сортувати</label>
+          <span class="filters__heading">
+            <label class="filters__label" for="sort">Сортувати</label>
+          </span>
+
           <select class="filters__control" id="sort" name="sort">
-            <option value="name" selected>За назвою</option>
+            <option value="name-asc" selected>За назвою</option>
             <option value="year-asc">За роком: спочатку старі</option>
             <option value="year-desc">За роком: спочатку нові</option>
+            <option value="added-asc">За датою додавання: спочатку старі</option>
+            <option value="added-desc">За датою додавання: спочатку нові</option>
             <option value="duration-asc">За тривалістю: спочатку короткі</option>
             <option value="duration-desc">За тривалістю: спочатку довгі</option>
           </select>
+
+          <span class="filters__heading">
+            <button class="button button-secondary filters__reset" type="button" data-action="reset-sort" hidden>Скинути</button>
+          </span>
         </p>
 
         <fieldset class="filters__categories">
@@ -79,15 +90,23 @@
               <input class="chip__input" type="radio" name="category" value="horror">
               Хорор
             </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="action">
+              Екшн
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="thriller">
+              Трилер
+            </label>
           </div>
         </fieldset>
 
-        <p class="filters__field filters__field--action">
+        <!-- <p class="filters__field filters__field--action">
           <button class="button button--primary" type="submit">Застосувати</button>
-        </p>
+        </p> -->
       </form>
 
-<p class="favorites" aria-live="polite"></p>
+<p class="catalog__count visually-hidden" aria-live="polite"></p>
 
       <ul class="catalog__list"></ul>
 
@@ -195,6 +214,11 @@
           <button class="button button--secondary" type="reset">Скасувати</button>
         </p>
       </form>
+    </section>
+
+    <section id="stats" aria-labelledby="stats-title">
+      <h2 id="stats-title">Статистика</h2>
+      <dl class="catalog__stats specs specs--full"></dl>
     </section>
   </main>
 

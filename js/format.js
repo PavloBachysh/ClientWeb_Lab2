@@ -11,7 +11,9 @@ const categoryLabels = {
   comedy: "Комедія",
   fantasy: "Фантастика",
   detective: "Детектив",
-  horror: "Хорор"
+  horror: "Хорор",
+  action: "Екшн",
+  thriller: "Трилер"
 };
 
 const filmForms = {
@@ -27,6 +29,13 @@ const minuteForms = {
   many: "хвилин",
   other: "хвилини"
 };
+
+const foundForms = {
+  one: "запис",
+  few: "записи",
+  many: "записів",
+  other: "записи"
+}
 
 export function formatDate(isoDate) {
   return dateFormat.format(new Date(isoDate));
@@ -54,6 +63,14 @@ export function pluralize(count, forms) {
 
 export function formatFavoriteCount(count) {
   return `У вибраному ${numberFormat.format(count)} ${pluralize(count, filmForms)}`;
+}
+
+export function formatFoundCount(count) {
+  return `Знайдено ${numberFormat.format(count)} ${pluralize(count, foundForms)}`;
+}
+
+export function formatFilterCategory(category) {
+  return category === "all" ? "Усі" : formatCategory(category);
 }
 
 export function buildDetailsUrl(id, baseHref) {
