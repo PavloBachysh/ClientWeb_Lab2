@@ -1,4 +1,4 @@
-export const DEFAULT_STATE = { query: "", category: "all", sort: "title-asc" };
+export const DEFAULT_STATE = { query: "", category: "all", sort: "name-asc" };
 
 const CATEGORIES = new Set(["all", "comedy", "fantasy", "detective", "horror", "action", "thriller"]);
 const SORTS = new Set(["name-asc", "duration-asc", "duration-desc", "year-asc", "year-desc", "added-asc", "added-desc"]);

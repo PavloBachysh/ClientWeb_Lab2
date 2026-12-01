@@ -50,7 +50,6 @@
         <p class="filters__field">
           <span class="filters__heading">
             <label class="filters__label" for="sort">Сортувати</label>
-            <button class="filters__reset" type="button" data-action="reset-sort" hidden>Скинути</button>
           </span>
 
           <select class="filters__control" id="sort" name="sort">
@@ -62,6 +61,10 @@
             <option value="duration-asc">За тривалістю: спочатку короткі</option>
             <option value="duration-desc">За тривалістю: спочатку довгі</option>
           </select>
+
+          <span class="filters__heading">
+            <button class="button button-secondary filters__reset" type="button" data-action="reset-sort" hidden>Скинути</button>
+          </span>
         </p>
 
         <fieldset class="filters__categories">
@@ -98,9 +101,9 @@
           </div>
         </fieldset>
 
-        <p class="filters__field filters__field--action">
+        <!-- <p class="filters__field filters__field--action">
           <button class="button button--primary" type="submit">Застосувати</button>
-        </p>
+        </p> -->
       </form>
 
 <p class="catalog__count visually-hidden" aria-live="polite"></p>

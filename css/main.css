@@ -588,6 +588,10 @@
     margin-block-end: var(--space-s);
   }
 
+  .filters__reset[hidden] {
+    display: none;
+  }
+
   .chips {
     display: flex;
     flex-wrap: wrap;
