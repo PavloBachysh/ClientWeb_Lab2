@@ -48,10 +48,9 @@
         </ol>
       </nav>
 
-      <article class="item" aria-labelledby="item-title">
-        <h1 id="item-title">Dumb and Dumber</h1>
+      <article class="item" aria-labelledby="item-title"></article>
 
-        <nav class="toc" aria-label="На цій сторінці">
+        <!-- <nav class="toc" aria-label="На цій сторінці">
           <h2>На цій сторінці</h2>
           <ul class="toc__list">
             <li><a href="#item-photo">Фото</a></li>
@@ -60,117 +59,42 @@
             <li><a href="#item-seasons">Сезони</a></li>
             <li><a href="#item-review">Відгук</a></li>
           </ul>
-        </nav>
-
-        <div class="item-layout">
-        <section class="item-photo" id="item-photo" aria-labelledby="item-photo-title">
-          <h2 id="item-photo-title">Фото</h2>
-          <figure>
-            <picture>
-              <source srcset="images/dumb_and_dumber.webp" type="image/webp">
-              <img src="images/dumb_and_dumber.jpg" width="300" height="450" fetchpriority="high" alt="Dumb and Dumber movie poster">
-            </picture>
-            <figcaption>Dumb and Dumber</figcaption>
-          </figure>
-        </section>
-
-        <section id="item-short-plot" aria-labelledby="item-short-plot-title">
-          <h2 id="item-short-plot-title">Короткий сюжет</h2>
-          <p>
-            <dfn>«Тупий і ще тупіший» (Dumb and Dumber)</dfn> — це культова американська комедія 1994 року про пригоди двох найкращих друзів.
-          </p>
-          <p>
-            <strong>Ллойд Крістмас (Джим Керрі)</strong> — водій лімузина, який закохується з першого погляду у пасажирку Мері Свонсон.
-            Коли жінка випадково залишає в аеропорту кейс із викупом для викрадачів свого чоловіка, Ллойд переконує свого найкращого друга <strong>Гаррі Данна (Джефф Деніелс)</strong> вирушити в божевільну подорож через усю країну.
-            Їхня мета — повернути кейс власниці та завоювати її серце.
-          </p>
-          <p>
-            Проблема в тому, що Ллойд і Гаррі — абсолютні дилетанти з критично низьким рівнем інтелекту.
-            Їхня поїздка на обірваному фургоні у вигляді собаки перетворюється на ланцюг абсурдних ситуацій,
-            незграбних непорозумінь та кумедних переслідувань із боку справжніх бандитів, які й гадки не мають,
-            з яким стихійним лихом у людській подобі зв'язалися.
-          </p>
-          <!-- <p>
-            Фільм відомий своїм абсурдним гумором, комічними ситуаціями та непередбачуваними поворотами сюжету.
-            Він став класикою жанру комедії та здобув культовий статус серед глядачів.
-          </p> -->
-        </section>
-
-        <section id="item-description" aria-labelledby="item-description-title">
-          <h2 id="item-description-title">Опис</h2>
-          <dl class="specs">
-            <div class="specs__pair">
-              <dt class="specs__term">Жанр</dt>
-              <dd class="specs__value">Комедія</dd>
-            </div>
-
-            <div class="specs__pair">
-              <dt class="specs__term">Рік випуску</dt>
-              <dd class="specs__value"><data value="1994">1994 рік</data></dd>
-            </div>
-
-            <div class="specs__pair">
-              <dt class="specs__term">Тривалість</dt>
-              <dd class="specs__value"><data value="113">113 хвилин</data></dd>
-            </div>
-
-            <div class="specs__pair">
-              <dt class="specs__term">Стан</dt>
-              <dd class="specs__value"><span class="status status--watched">Переглянуто</span></dd>
-            </div>
-          </dl>
-        </section>
-        </div>
-
-        <section id="item-seasons" aria-labelledby="item-seasons-title">
-          <h2 id="item-seasons-title">Сезони та випуски</h2>
-          <table class="data-table">
-            <caption>Сезони та випуски</caption>
-            <thead>
-              <tr>
-                <th scope="col">Сезон/Випуск</th>
-                <th scope="col">Рік</th>
-                <th scope="col">Кількість епізодів/Тривалість</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Частина 1</th>
-                <td class="data-table__number"><data value="1994">1994</data></td>
-                <td class="data-table__number"><data value="113">113 хвилин</data></td>
-              </tr>
-              <tr>
-                <th scope="row">Частина 2</th>
-                <td class="data-table__number"><data value="2014">2014</data></td>
-                <td class="data-table__number"><data value="109">109 хвилин</data></td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+        </nav> -->
 
         <section id="item-review" aria-labelledby="item-review-title">
           <h2 id="item-review-title">Відгук</h2>
           <p>Залиште свій відгук про фільм</p>
 
+          <p id="review-status" class="form__status" aria-live="polite" hidden></p>
+          <div id="review-errors" class="form-errors" tabindex="-1" hidden></div>
+
           <form class="form" id="review-form" action="details.html#review" method="get">
             <p class="form__field">
               <label class="form__label" for="review-author">Ім'я</label>
-              <input id="review-author" name="authorName" type="text" autocomplete="name" minlength="2" maxlength="80" required>
+              <input id="review-author" name="authorName" type="text" autocomplete="name" minlength="2" maxlength="80" required
+                aria-describedby="review-author-hint review-author-error">
+              <span class="form__hint" id="review-author-hint">Від 2 до 80 символів.</span>
+              <span id="review-author-error" class="form__error"></span>
             </p>
 
             <p class="form__field">
               <label class="form__label" for="review-email">Електронна пошта</label>
-              <input id="review-email" name="authorEmail" type="email" autocomplete="email" required>
+              <input id="review-email" name="authorEmail" type="email" autocomplete="email" required
+                aria-describedby="review-email-error">
+              <span id="review-email-error" class="form__error"></span>
             </p>
 
             <p class="form__field">
               <label class="form__label" for="review-phone">Телефон</label>
               <input id="review-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="13"
-                pattern="^\+380\d{9}$" aria-describedby="phone-hint">
+                pattern="^\+380\d{9}$"
+                data-pattern-message="Введіть номер у форматі +380 і 9 цифр, наприклад +380501112233"
+                aria-describedby="phone-hint review-phone-error">
+              <span class="form__hint" id="phone-hint">Необов'язково. Формат: +380 і 9 цифр, наприклад +380501112233.</span>
+              <span id="review-phone-error" class="form__error"></span>
             </p>
-            <p class="form__hint" id="phone-hint">Необов'язково. Формат: +380 і 9 цифр, наприклад +380501112233.</p>
 
-            <fieldset class="form__group">
+            <fieldset class="form__group" aria-describedby="rating-error">
               <legend class="form__legend">Ваша оцінка</legend>
               <div class="form__choices">
                 <p class="form__field form__field--choice">
@@ -189,36 +113,46 @@
                   <label class="form__label"><input type="radio" name="rating" value="5"> 5</label>
                 </p>
               </div>
+              <span id="rating-error" class="form__error"></span>
             </fieldset>
 
             <p class="form__field">
               <label class="form__label" for="recommendation">Чи рекомендуєте ви цей фільм?</label>
-              <input id="recommendation" name="recommendation" type="range" min="0" max="5" step="1" value="3" aria-describedby="recommendation-hint">
+              <input id="recommendation" name="recommendation" type="range" min="0" max="5" step="1" value="3"
+                aria-describedby="recommendation-hint recommendation-error">
+              <span class="form__hint" id="recommendation-hint">0 — не рекомендую, 5 — обов'язково подивитися.</span>
+              <span id="recommendation-error" class="form__error"></span>
             </p>
-            <p class="form__hint" id="recommendation-hint">0 — не рекомендую, 5 — обов'язково подивитися.</p>
 
             <p class="form__field">
               <label class="form__label" for="review-with">З ким ви дивились фільм?</label>
-              <input list="review-with-list" id="review-with" name="with" required>
+              <input list="review-with-list" id="review-with" name="with" maxlength="40" required
+                aria-describedby="review-with-hint review-with-error">
               <datalist id="review-with-list">
                 <option value="Друзі">
                 <option value="Сім'я">
                 <option value="Партнер(ка)">
                 <option value="Самостійно">
               </datalist>
+              <span class="form__hint" id="review-with-hint">Оберіть варіант зі списку або введіть власний (до 40 символів).</span>
+              <span id="review-with-error" class="form__error"></span>
             </p>
 
             <p class="form__field">
               <label class="form__label" for="review-comment">Ваш відгук</label>
-              <textarea id="review-comment" name="comment" minlength="10" maxlength="500" rows="4" aria-describedby="review-comment-hint"></textarea>
+              <textarea id="review-comment" name="comment" minlength="10" maxlength="500" rows="4"
+                aria-describedby="review-comment-hint review-comment-error"></textarea>
+              <span class="form__hint" id="review-comment-hint">Якщо пишете коментар — мінімум 10 символів, максимум 500.</span>
+              <span id="review-comment-error" class="form__error"></span>
             </p>
-            <p class="form__hint" id="review-comment-hint">Якщо пишете коментар - мінімум 10 символів, максимум 500.</p>
 
             <p class="form__field form__field--choice">
               <label class="form__label" for="review-consent">
-                <input id="review-consent" name="consent" type="checkbox" value="yes" required>
+                <input id="review-consent" name="consent" type="checkbox" value="yes" required
+                  aria-describedby="review-consent-error">
                 Я погоджуюсь з правилами публікації відгуків.
               </label>
+              <span id="review-consent-error" class="form__error"></span>
             </p>
 
             <p class="form__actions">
@@ -226,7 +160,7 @@
             </p>
           </form>
         </section>
-      </article>
+
     </section>
   </main>
 
@@ -245,5 +179,6 @@
   </footer>
   
 <script type="module" src="js/details-page.js"></script>
+<script type="module" src="js/feedback.js"></script>
 </body>
 </html>

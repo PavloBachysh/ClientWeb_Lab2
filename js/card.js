@@ -21,7 +21,7 @@ export function createCard(item, template, pageHref) {
   link.textContent = item.title;
 
   const image = card.querySelector(".card__media img");
-  image.src = item.posterSrc;
+  image.src = item.image ?? item.posterSrc;
   image.alt = item.posterAlt;
 
   card.querySelector(".card__genre").textContent = formatCategory(item.category);
@@ -40,8 +40,8 @@ export function createCard(item, template, pageHref) {
   toggle.setAttribute("aria-controls", fullDescription.id);
 
   const durationData = card.querySelector(".card__duration data");
-  durationData.value = String(item.durationMinutes);
-  durationData.textContent = formatDuration(item.durationMinutes);
+  durationData.value = String(item.duration) ?? String(item.durationMinutes);
+  durationData.textContent = formatDuration(item.duration) ?? formatDuration(item.durationMinutes);
 
   const status = card.querySelector(".status");
   status.classList.add(item.watched ? "status--watched" : "status--unwatched");
