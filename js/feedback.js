@@ -42,6 +42,7 @@ const options = {
     keepStatus = true;
     current.reset();
     status.textContent = "Дякуємо, ваш відгук на фільм або серіал прийнято.";
+    status.hidden = false;
   }
 };
 
