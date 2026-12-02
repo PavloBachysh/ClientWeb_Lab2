@@ -28,7 +28,7 @@ export function formDataToItem(formData, context = {}) {
     category: readText(formData, "category"),
     year: numberOrNull(readText(formData, "year")),
     duration: numberOrNull(readText(formData, "duration")),
-    image: chosenFileName(formData) ?? context.poster ?? null,
+    image: `images/${chosenFileName(formData)}` ?? context.poster ?? null,
     plot: normalizeText(readText(formData, "plot")),
     addedAt: readText(formData, "addedAt") || todayIso(),
     code: normalizeText(readText(formData, "code")),
