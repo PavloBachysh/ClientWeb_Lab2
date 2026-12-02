@@ -10,7 +10,7 @@ import {
   handleReset,
   handleSubmit
 } from "./form-validation.js";
-import { filmFieldRules } from "./validators.js";
+import { itemFieldRules } from "./validators.js";
 
 const form = requireElement(document, "#edit-film");
 const summary = requireElement(document, "#edit-film-errors");
@@ -44,7 +44,7 @@ if (item === null) {
   }
 
   const options = {
-    rules: filmFieldRules,
+    rules: itemFieldRules,
     summary,
     dependents: { type: ["seasons"] },
     getContext() {
