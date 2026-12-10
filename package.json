@@ -1,0 +1,14 @@
+{
+  "name": "web-coffee",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "checks": "tsc && node js/checks.js"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

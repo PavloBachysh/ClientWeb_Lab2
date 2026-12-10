@@ -1,91 +1,115 @@
+import { CATEGORIES } from "./types/item.js";
 const dateFormat = new Intl.DateTimeFormat("uk-UA", {
-  dateStyle: "long",
-  timeZone: "UTC"
+    dateStyle: "long",
+    timeZone: "UTC",
 });
-
 const numberFormat = new Intl.NumberFormat("uk-UA");
-
 const pluralRules = new Intl.PluralRules("uk-UA");
-
-const categoryLabels = {
-  comedy: "Комедія",
-  fantasy: "Фантастика",
-  detective: "Детектив",
-  horror: "Хорор",
-  action: "Екшн",
-  thriller: "Трилер"
-};
-
 const filmForms = {
-  one: "фільм",
-  few: "фільми",
-  many: "фільмів",
-  other: "фільми"
+    one: "фільм",
+    few: "фільми",
+    many: "фільмів",
+    other: "фільми",
 };
-
 const minuteForms = {
-  one: "хвилина",
-  few: "хвилини",
-  many: "хвилин",
-  other: "хвилини"
+    one: "хвилина",
+    few: "хвилини",
+    many: "хвилин",
+    other: "хвилини",
 };
-
 const foundForms = {
-  one: "запис",
-  few: "записи",
-  many: "записів",
-  other: "записи"
+    one: "запис",
+    few: "записи",
+    many: "записів",
+    other: "записи",
 };
-
 const seasonForms = {
-  one: "серія",
-  few: "серії",
-  many: "серій",
-  other: "серії"
+    one: "серія",
+    few: "серії",
+    many: "серій",
+    other: "серії",
 };
-
-export function formatDate(isoDate) {
-  return dateFormat.format(new Date(isoDate));
+function isCategory(value) {
+    return CATEGORIES.some((category) => category === value);
 }
-
-export function formatNumber(value) {
-  return numberFormat.format(value);
+export function categoryLabel(category) {
+    switch (category) {
+        case "comedy":
+            return "Комедія";
+        case "fantasy":
+            return "Фантастика";
+        case "detective":
+            return "Детектив";
+        case "horror":
+            return "Хорор";
+        case "action":
+            return "Екшн";
+        case "thriller":
+            return "Трилер";
+        default: {
+            const unexpected = category;
+            return unexpected;
+        }
+    }
 }
-
-export function formatDuration(minutes) {
-  return `${numberFormat.format(minutes)} ${pluralize(minutes, minuteForms)}`;
-}
-
-export function formatSeasons(count) {
-  return `${numberFormat.format(count)} ${pluralize(count, seasonForms)}`;
-}
-
 export function formatCategory(category) {
-  return categoryLabels[category] ?? category;
+    if (isCategory(category)) {
+        return categoryLabel(category);
+    }
+    return category;
 }
-
-export function formatWatched(watched) {
-  return watched ? "Переглянуто" : "Не переглянуто";
-}
-
-export function pluralize(count, forms) {
-  return forms[pluralRules.select(count)];
-}
-
-export function formatFavoriteCount(count) {
-  return `У вибраному ${numberFormat.format(count)} ${pluralize(count, filmForms)}`;
-}
-
-export function formatFoundCount(count) {
-  return `Знайдено ${numberFormat.format(count)} ${pluralize(count, foundForms)}`;
-}
-
 export function formatFilterCategory(category) {
-  return category === "all" ? "Усі" : formatCategory(category);
+    return category === "all" ? "Усі" : formatCategory(category);
 }
-
+export function formatDate(isoDate) {
+    return dateFormat.format(new Date(isoDate));
+}
+export function formatNumber(value) {
+    return numberFormat.format(value);
+}
+export function pluralize(count, forms) {
+    const rule = pluralRules.select(count);
+    switch (rule) {
+        case "one":
+        case "few":
+        case "many":
+            return forms[rule];
+        default:
+            return forms.other;
+    }
+}
+export function formatDuration(minutes) {
+    return `${numberFormat.format(minutes)} ${pluralize(minutes, minuteForms)}`;
+}
+export function formatSeasons(count) {
+    return `${numberFormat.format(count)} ${pluralize(count, seasonForms)}`;
+}
+export function formatWatched(watched) {
+    return watched ? "Переглянуто" : "Не переглянуто";
+}
+export function formatFavoriteCount(count) {
+    return `У вибраному ${numberFormat.format(count)} ${pluralize(count, filmForms)}`;
+}
+export function formatFoundCount(count) {
+    return `Знайдено ${numberFormat.format(count)} ${pluralize(count, foundForms)}`;
+}
+export function formatItemRuntime(item) {
+    switch (item.type) {
+        case "film":
+            return formatDuration(item.duration);
+        case "series": {
+            const totalEpisodes = item.seasons.reduce((sum, season) => sum + season.episodesCount, 0);
+            return formatSeasons(totalEpisodes);
+        }
+        default: {
+            const unexpected = item;
+            return unexpected;
+        }
+    }
+}
 export function buildDetailsUrl(id, baseHref) {
-  const url = new URL("details.html", baseHref);
-  url.searchParams.set("id", id);
-  return `details.html?${url.searchParams.toString()}`;
+    const url = new URL("details.html", baseHref);
+    url.searchParams.set("id", id);
+    return `details.html?${url.searchParams.toString()}`;
 }
+//# sourceMappingURL=format.js.map
