@@ -185,7 +185,7 @@ function createSpecs(item) {
   list.append(
     createPair("Жанр", textValue(formatCategory(item.category))),
     createPair("Рік випуску", dataValue(item.year, `${item.year} рік`)),
-    createPair("Тривалість", dataValue(item.durationMinutes, formatDuration(item.durationMinutes)))
+    createPair("Тривалість", dataValue(item.duration, formatDuration(item.duration)))
   );
 
   if (item.addedAt) {

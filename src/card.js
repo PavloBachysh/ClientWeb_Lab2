@@ -21,7 +21,7 @@ export function createCard(item, template, pageHref) {
   link.textContent = item.title;
 
   const image = card.querySelector(".card__media img");
-  image.src = item.image ?? item.posterSrc;
+  image.src = `images/${item.image}` ?? item.posterSrc;
   image.alt = item.posterAlt;
 
   card.querySelector(".card__genre").textContent = formatCategory(item.category);

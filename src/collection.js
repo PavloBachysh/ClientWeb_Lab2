@@ -1,7 +1,7 @@
 const titleCollator = new Intl.Collator("uk-UA");
 
-export function normalize(text) {
-  return text.trim().toLocaleLowerCase("uk-UA");
+export function normalize(value) {
+  return String(value ?? "").trim().toLowerCase();
 }
 
 export function matchesQuery(item, query) {
