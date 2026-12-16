@@ -1,36 +1,45 @@
 import { handleCatalogClick, updateFavoriteCount } from "./actions.js";
 import { renderCatalog } from "./catalog.js";
-import { applyFilters, calculateStats, countByCategory } from "./collection.js";
+import {
+  applyFilters,
+  calculateStats,
+  countByCategory,
+  type FilterState,
+} from "./collection.js";
 import { items } from "./data.js";
 import { debounce } from "./debounce.js";
 import { requireElement } from "./dom.js";
-import { DEFAULT_STATE, readFilterState, readFilterStateFromSearch, writeFilterState } from "./filters.js";
+import {
+  DEFAULT_STATE,
+  readFilterState,
+  readFilterStateFromSearch,
+  writeFilterState,
+} from "./filters.js";
 import { formatFilterCategory, formatFoundCount } from "./format.js";
 import { renderStats } from "./stats.js";
 
 const SEARCH_DELAY_MS = 250;
 let searchRuns = 0;
 
+const list = requireElement(".catalog__list", HTMLUListElement);
+const template = requireElement("#card-template", HTMLTemplateElement);
+const counter = requireElement(".favorites", HTMLElement);
+const form = requireElement("#catalog-filters", HTMLFormElement);
+const status = requireElement(".catalog__count", HTMLElement);
+const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form);
+const statsList = requireElement(".catalog__stats", HTMLDListElement);
 
-const list = requireElement(document, ".catalog__list");
-const template = requireElement(document, "#card-template");
-const counter = requireElement(document, ".favorites");
-const form = requireElement(document, "#catalog-filters");
-const status = requireElement(document, ".catalog__count");
-const resetSort = requireElement(form, "[data-action='reset-sort']");
-const statsList = requireElement(document, ".catalog__stats");
-
-let state = readFilterStateFromSearch(window.location.search);
+let state: FilterState = readFilterStateFromSearch(window.location.search);
 writeFilterState(form, state);
 
-function updatePage() {
+function updatePage(): void {
   const visible = applyFilters(items, state);
   renderCatalog(list, visible, template, document.baseURI, {
     query: state.query,
     category: state.category,
     categoryLabel: formatFilterCategory(state.category),
     catalogEmpty: items.length === 0,
-    formId: form.id
+    formId: form.id,
   });
   status.textContent = formatFoundCount(visible.length);
   updateFavoriteCount(counter, list);
@@ -43,35 +52,45 @@ function updatePage() {
 
 const renderQuery = debounce(() => {
   searchRuns += 1;
-  console.log("[debounce] виклик №", searchRuns, "| запит:", form.elements.query.value);
-  state = readFilterState(form);
+  const queryControl = form.elements.namedItem("query");
+  const queryValue =
+    queryControl instanceof HTMLInputElement ? queryControl.value : "";
+  console.log("[debounce] виклик №", searchRuns, "| запит:", queryValue);
+  state = readFilterState(new FormData(form));
   updatePage();
 }, SEARCH_DELAY_MS);
 
 form.addEventListener("input", (event) => {
-  if (event.target.name !== "query") {
+  if (!(event.target instanceof HTMLInputElement) || event.target.name !== "query") {
     return;
   }
   renderQuery();
 });
 
 form.addEventListener("change", (event) => {
-  if (event.target.name === "query") {
+  if (
+    (event.target instanceof HTMLInputElement ||
+      event.target instanceof HTMLSelectElement) &&
+    event.target.name === "query"
+  ) {
     return;
   }
-  state = readFilterState(form);
+  state = readFilterState(new FormData(form));
   updatePage();
 });
 
 resetSort.addEventListener("click", () => {
-  form.elements.sort.value = DEFAULT_STATE.sort;
-  state = readFilterState(form);
+  const sortControl = form.elements.namedItem("sort");
+  if (sortControl instanceof HTMLSelectElement) {
+    sortControl.value = DEFAULT_STATE.sort;
+  }
+  state = readFilterState(new FormData(form));
   updatePage();
 });
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  state = readFilterState(form);
+  state = readFilterState(new FormData(form));
   updatePage();
 });
 
@@ -81,15 +100,22 @@ form.addEventListener("reset", () => {
 });
 
 list.addEventListener("click", (event) => {
-  handleCatalogClick(event, counter);
+  if (event instanceof MouseEvent) {
+    handleCatalogClick(event, list, counter);
+  }
 });
 
 updatePage();
 
-function syncAddress(nextState) {
+function syncAddress(nextState: FilterState): void {
   const url = new URL(window.location.href);
   assignParam(url.searchParams, "query", nextState.query, DEFAULT_STATE.query);
-  assignParam(url.searchParams, "category", nextState.category, DEFAULT_STATE.category);
+  assignParam(
+    url.searchParams,
+    "category",
+    nextState.category,
+    DEFAULT_STATE.category,
+  );
   assignParam(url.searchParams, "sort", nextState.sort, DEFAULT_STATE.sort);
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -98,7 +124,12 @@ function syncAddress(nextState) {
   }
 }
 
-function assignParam(params, key, value, fallback) {
+function assignParam(
+  params: URLSearchParams,
+  key: string,
+  value: string,
+  fallback: string,
+): void {
   if (value === fallback) {
     params.delete(key);
   } else {

@@ -11,9 +11,9 @@ export function createCard(
   item: ItemType,
   template: HTMLTemplateElement,
   pageHref: string,
-): HTMLLIElement {
+): HTMLElement {
   const fragment = document.importNode(template.content, true);
-  const card = requireElement(".card", HTMLLIElement, fragment);
+  const card = requireElement(".card", HTMLElement, fragment);
 
   card.dataset.id = item.id;
   card.dataset.watched = String(item.watched);
