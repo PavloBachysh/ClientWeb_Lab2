@@ -11,3 +11,11 @@ export function readOptionalText(formData: FormData, name: string): string | nul
 export function hasChecked(formData: FormData, name: string): boolean {
   return formData.has(name);
 }
+
+export function parseOptionalNumber(value: string): number | null {
+  if (value.trim() === "") {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}

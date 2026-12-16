@@ -1,3 +1,4 @@
+import { getFields, isFormField } from "./form-fields.js";
 import { getNativeMessage } from "./messages.js";
 export function createRuleMap(rules) {
     const map = new Map();
@@ -10,11 +11,6 @@ export function createRuleMap(rules) {
 }
 export function getRules(rules, name) {
     return rules.get(name) ?? [];
-}
-function isConstraintControl(element) {
-    return (element instanceof HTMLInputElement ||
-        element instanceof HTMLSelectElement ||
-        element instanceof HTMLTextAreaElement);
 }
 function constraintControl(field) {
     if (!(field instanceof HTMLInputElement) || field.type !== "radio") {
@@ -42,7 +38,7 @@ function groupMembers(field) {
     }
     const members = [];
     for (const entry of elements) {
-        if (entry instanceof Element && isConstraintControl(entry)) {
+        if (entry instanceof Element && isFormField(entry)) {
             members.push(entry);
         }
     }
@@ -168,7 +164,7 @@ export function renderErrorSummary(container, errors) {
     container.hidden = false;
 }
 function canValidate(element) {
-    if (!isConstraintControl(element)) {
+    if (!isFormField(element)) {
         return false;
     }
     if (element.name === "" || element.disabled) {
@@ -187,8 +183,8 @@ function canValidate(element) {
 export function validateForm(form, rules, context, summary) {
     const errors = [];
     const seen = new Set();
-    for (const element of form.elements) {
-        if (!(element instanceof Element) || !canValidate(element) || seen.has(element.name)) {
+    for (const element of getFields(form)) {
+        if (!canValidate(element) || seen.has(element.name)) {
             continue;
         }
         seen.add(element.name);
@@ -263,7 +259,7 @@ function refreshDependents(field, options) {
         const target = field.form?.elements.namedItem(name);
         const candidate = target instanceof RadioNodeList ? target.item(0) : target;
         if (candidate instanceof Element &&
-            isConstraintControl(candidate) &&
+            isFormField(candidate) &&
             isErrorShown(candidate)) {
             refreshField(candidate, options);
         }
@@ -271,8 +267,8 @@ function refreshDependents(field, options) {
 }
 export function clearFormMessages(form, summary) {
     const seen = new Set();
-    for (const element of form.elements) {
-        if (!(element instanceof Element) || !canValidate(element) || seen.has(element.name)) {
+    for (const element of getFields(form)) {
+        if (!canValidate(element) || seen.has(element.name)) {
             continue;
         }
         seen.add(element.name);
