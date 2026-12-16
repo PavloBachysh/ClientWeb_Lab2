@@ -2,7 +2,7 @@ import { requireElement } from "./dom.js";
 import { buildDetailsUrl, formatCategory, formatDuration, formatWatched, } from "./format.js";
 export function createCard(item, template, pageHref) {
     const fragment = document.importNode(template.content, true);
-    const card = requireElement(".card", HTMLLIElement, fragment);
+    const card = requireElement(".card", HTMLElement, fragment);
     card.dataset.id = item.id;
     card.dataset.watched = String(item.watched);
     card.classList.add(item.watched ? "card--watched" : "card--unwatched");

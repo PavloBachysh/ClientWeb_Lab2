@@ -1,13 +1,18 @@
-export const DEFAULT_STATE = { query: "", category: "all", sort: "name-asc" };
-const CATEGORIES = new Set(["all", "comedy", "fantasy", "detective", "horror", "action", "thriller"]);
-const SORTS = new Set(["name-asc", "duration-asc", "duration-desc", "year-asc", "year-desc", "added-asc", "added-desc"]);
+import { readText } from "./form-values.js";
+import { isCategoryFilter, isSortKey } from "./guards.js";
+import { DEFAULT_STATE, } from "./types/filter-state.js";
 const QUERY_MAX = 80;
-export function readFilterState(form) {
-    const data = new FormData(form);
+export { DEFAULT_STATE };
+export function readFilterState(data) {
+    const rawQuery = readText(data, "query").slice(0, QUERY_MAX);
+    const rawCategory = readText(data, "category");
+    const rawSort = readText(data, "sort");
     return {
-        query: String(data.get("query") ?? DEFAULT_STATE.query),
-        category: String(data.get("category") ?? DEFAULT_STATE.category),
-        sort: String(data.get("sort") ?? DEFAULT_STATE.sort)
+        query: rawQuery,
+        category: isCategoryFilter(rawCategory)
+            ? rawCategory
+            : DEFAULT_STATE.category,
+        sort: isSortKey(rawSort) ? rawSort : DEFAULT_STATE.sort,
     };
 }
 export function readFilterStateFromSearch(search) {
@@ -17,15 +22,31 @@ export function readFilterStateFromSearch(search) {
     const sort = params.get("sort");
     return {
         query: query === null ? DEFAULT_STATE.query : query.slice(0, QUERY_MAX),
-        category: CATEGORIES.has(category) ? category : DEFAULT_STATE.category,
-        sort: SORTS.has(sort) ? sort : DEFAULT_STATE.sort
+        category: category !== null && isCategoryFilter(category)
+            ? category
+            : DEFAULT_STATE.category,
+        sort: sort !== null && isSortKey(sort) ? sort : DEFAULT_STATE.sort,
     };
 }
 export function writeFilterState(form, state) {
-    form.elements.query.value = state.query;
-    for (const radio of form.elements.category) {
-        radio.checked = radio.value === state.category;
+    const queryControl = form.elements.namedItem("query");
+    if (queryControl instanceof HTMLInputElement) {
+        queryControl.value = state.query;
     }
-    form.elements.sort.value = state.sort;
+    const categoryControl = form.elements.namedItem("category");
+    if (categoryControl instanceof RadioNodeList) {
+        for (const entry of categoryControl) {
+            if (entry instanceof HTMLInputElement) {
+                entry.checked = entry.value === state.category;
+            }
+        }
+    }
+    else if (categoryControl instanceof HTMLInputElement) {
+        categoryControl.checked = categoryControl.value === state.category;
+    }
+    const sortControl = form.elements.namedItem("sort");
+    if (sortControl instanceof HTMLSelectElement) {
+        sortControl.value = state.sort;
+    }
 }
 //# sourceMappingURL=filters.js.map
