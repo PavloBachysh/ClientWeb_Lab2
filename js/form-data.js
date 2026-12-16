@@ -1,18 +1,7 @@
-import { readText } from "./form-values.js";
-import { CATEGORIES } from "./types/item.js";
+import { parseOptionalNumber, readText } from "./form-values.js";
+import { isCategory, isItemKindValue } from "./guards.js";
 export function normalizeText(value) {
     return value.trim().replace(/\s+/g, " ");
-}
-function parseIntOrDefault(value, fallback) {
-    const trimmed = value.trim();
-    if (trimmed === "") {
-        return fallback;
-    }
-    const parsed = Number(trimmed);
-    return Number.isInteger(parsed) ? parsed : fallback;
-}
-function resolveCategory(value) {
-    return CATEGORIES.find((category) => category === value) ?? "action";
 }
 function chosenFileName(formData) {
     const file = formData.get("image");
@@ -20,62 +9,45 @@ function chosenFileName(formData) {
         file instanceof File &&
         file.name !== "" &&
         file.size > 0) {
-        return `images/${file.name}`;
+        return file.name;
     }
     return null;
 }
 export function formDataToItem(formData, context = {}) {
     const type = readText(formData, "type");
-    const title = normalizeText(readText(formData, "title"));
-    const category = resolveCategory(readText(formData, "category"));
-    const year = parseIntOrDefault(readText(formData, "year"), 2026);
-    const plot = normalizeText(readText(formData, "plot"));
-    const addedAt = readText(formData, "addedAt") || todayIso();
-    const code = normalizeText(readText(formData, "code"));
-    const watched = formData.has("watched");
-    const image = chosenFileName(formData) ??
-        (context.image !== undefined && context.image !== null && context.image !== ""
-            ? context.image
-            : "placeholder.jpg");
-    const imageAlt = context.imageAlt !== undefined && context.imageAlt !== null && context.imageAlt !== ""
-        ? context.imageAlt
-        : `Постер ${title}`;
-    const fullDescription = context.fullDescription !== undefined ? context.fullDescription : null;
-    const id = context.id !== undefined && context.id !== null && context.id !== ""
-        ? context.id
-        : `item-${todayIso()}`;
-    if (type === "series") {
-        return {
-            id,
-            title,
-            image,
-            imageAlt,
-            type: "series",
-            category,
-            year,
-            addedAt,
-            plot,
-            code,
-            watched,
-            fullDescription,
-            seasons: context.seasons ? [...context.seasons] : [],
-        };
+    if (!isItemKindValue(type)) {
+        return { ok: false, field: "type" };
     }
-    return {
-        id,
-        title,
-        image,
-        imageAlt,
-        type: "film",
+    const category = readText(formData, "category");
+    if (!isCategory(category)) {
+        return { ok: false, field: "category" };
+    }
+    const year = parseOptionalNumber(readText(formData, "year"));
+    if (year === null) {
+        return { ok: false, field: "year" };
+    }
+    const common = {
+        id: context.id || `item-${todayIso()}`,
+        title: normalizeText(readText(formData, "title")),
+        image: chosenFileName(formData) ?? (context.image || "placeholder.jpg"),
+        imageAlt: context.imageAlt || `Постер ${normalizeText(readText(formData, "title"))}`,
         category,
         year,
-        addedAt,
-        plot,
-        code,
-        watched,
-        fullDescription,
-        duration: parseIntOrDefault(readText(formData, "duration"), 0),
+        addedAt: readText(formData, "addedAt") || todayIso(),
+        plot: normalizeText(readText(formData, "plot")),
+        code: normalizeText(readText(formData, "code")),
+        watched: formData.has("watched"),
+        fullDescription: context.fullDescription ?? null,
     };
+    if (type === "series") {
+        const seasons = context.seasons ? [...context.seasons] : [];
+        return { ok: true, item: { ...common, type, seasons } };
+    }
+    const duration = parseOptionalNumber(readText(formData, "duration"));
+    if (duration === null) {
+        return { ok: false, field: "duration" };
+    }
+    return { ok: true, item: { ...common, type, duration } };
 }
 const VALUE_FIELDS = [
     "title",

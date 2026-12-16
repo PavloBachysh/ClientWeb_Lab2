@@ -121,28 +121,33 @@ check(validateSeasonsByType("2", {
 const uncheckedFd = new FormData();
 uncheckedFd.set("title", "Test Film");
 uncheckedFd.set("type", "film");
+uncheckedFd.set("category", "comedy");
 uncheckedFd.set("year", "2020");
 uncheckedFd.set("duration", "");
 uncheckedFd.set("plot", "Короткий опис");
 uncheckedFd.set("addedAt", "2026-12-02");
 uncheckedFd.set("code", "TEST-01");
-const itemWithoutWatched = formDataToItem(uncheckedFd, { id: "m99" });
-check(itemWithoutWatched.watched === false, "13. Невідмічений чекбокс watched має перетворюватися на false");
-check(itemWithoutWatched.type === "film" && itemWithoutWatched.duration === 0, "14. Порожнє поле duration для фільму має перетворюватися на 0");
+const emptyDuration = formDataToItem(uncheckedFd, { id: "m99" });
+check(!emptyDuration.ok && emptyDuration.field === "duration", "13. Порожня тривалість фільму дає помилку поля duration");
+uncheckedFd.set("duration", "90");
+const withoutWatched = formDataToItem(uncheckedFd, { id: "m99" });
+check(withoutWatched.ok && withoutWatched.item.watched === false, "14. Невідмічений watched перетворюється на false");
 const checkedFd = new FormData();
 checkedFd.set("title", "  Test Film 2  ");
 checkedFd.set("type", "film");
+checkedFd.set("category", "comedy");
 checkedFd.set("year", "2022");
 checkedFd.set("duration", "45");
 checkedFd.set("plot", "Опис фільму");
 checkedFd.set("addedAt", "2026-12-02");
 checkedFd.set("code", "FILM-02");
 checkedFd.set("watched", "true");
-const itemWithWatched = formDataToItem(checkedFd, { id: "m100" });
-check(itemWithWatched.watched === true &&
-    itemWithWatched.type === "film" &&
-    itemWithWatched.duration === 45 &&
-    itemWithWatched.title === "Test Film 2", "15. Відмічений watched, числове duration і нормалізований title мають бути коректними");
+const withWatched = formDataToItem(checkedFd, { id: "m100" });
+check(withWatched.ok &&
+    withWatched.item.watched === true &&
+    withWatched.item.type === "film" &&
+    withWatched.item.duration === 45 &&
+    withWatched.item.title === "Test Film 2", "15. watched, duration і title перетворюються коректно");
 if (failedChecks === 0) {
     console.log(`Усі перевірки пройдено (${totalChecks}/${totalChecks})`);
 }

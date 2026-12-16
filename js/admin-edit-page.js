@@ -3,7 +3,7 @@ import { findItem, items } from "./data.js";
 import { readItemId } from "./details.js";
 import { requireElement } from "./dom.js";
 import { fillForm, formDataToItem, todayIso } from "./form-data.js";
-import { createRuleMap, handleFieldBlur, handleFieldChange, handleFieldInput, handleReset, handleSubmit, } from "./form-validation.js";
+import { showModelError, createRuleMap, handleFieldBlur, handleFieldChange, handleFieldInput, handleReset, handleSubmit, } from "./form-validation.js";
 import { itemFieldRules } from "./validators.js";
 const form = requireElement("#edit-film", HTMLFormElement);
 const summary = requireElement("#edit-film-errors", HTMLElement);
@@ -66,13 +66,19 @@ else {
         onInvalid: hidePreview,
         onReset: hidePreview,
         onValid(current) {
-            showPreview(formDataToItem(new FormData(current), {
+            const result = formDataToItem(new FormData(current), {
                 id: currentItem.id,
                 image: currentItem.image,
                 imageAlt: currentItem.imageAlt,
                 fullDescription: currentItem.fullDescription,
                 seasons: currentItem.type === "series" ? currentItem.seasons : [],
-            }));
+            });
+            if (!result.ok) {
+                hidePreview();
+                showModelError(current, result.field);
+                return;
+            }
+            showPreview(result.item);
         },
     };
     form.noValidate = true;

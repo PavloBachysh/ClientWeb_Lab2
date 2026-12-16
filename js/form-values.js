@@ -9,4 +9,11 @@ export function readOptionalText(formData, name) {
 export function hasChecked(formData, name) {
     return formData.has(name);
 }
+export function parseOptionalNumber(value) {
+    if (value.trim() === "") {
+        return null;
+    }
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+}
 //# sourceMappingURL=form-values.js.map

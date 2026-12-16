@@ -4,7 +4,8 @@ import { items } from "./data.js";
 import { requireElement } from "./dom.js";
 import { formDataToItem, todayIso } from "./form-data.js";
 import {
-    createRuleMap,
+  createRuleMap,
+  showModelError,
   handleFieldBlur,
   handleFieldChange,
   handleFieldInput,
@@ -50,11 +51,16 @@ const options: ValidationOptions = {
   onInvalid: hidePreview,
   onReset: hidePreview,
   onValid(current) {
-    const item = formDataToItem(new FormData(current), {
+    const result = formDataToItem(new FormData(current), {
       id: `m-${crypto.randomUUID().slice(0, 8)}`,
       seasons: [],
     });
-    showPreview(item);
+    if (!result.ok) {
+    hidePreview();
+    showModelError(current, result.field);
+    return;
+    }
+    showPreview(result.item);
   },
 };
 

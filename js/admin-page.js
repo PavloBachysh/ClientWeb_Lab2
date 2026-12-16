@@ -3,7 +3,7 @@ import { calculateStats, countByCategory } from "./collection.js";
 import { items } from "./data.js";
 import { requireElement } from "./dom.js";
 import { formDataToItem, todayIso } from "./form-data.js";
-import { createRuleMap, handleFieldBlur, handleFieldChange, handleFieldInput, handleReset, handleSubmit, } from "./form-validation.js";
+import { createRuleMap, showModelError, handleFieldBlur, handleFieldChange, handleFieldInput, handleReset, handleSubmit, } from "./form-validation.js";
 import { renderStats } from "./stats.js";
 import { itemFieldRules } from "./validators.js";
 const stats = requireElement(".catalog__stats", HTMLDListElement);
@@ -37,11 +37,16 @@ const options = {
     onInvalid: hidePreview,
     onReset: hidePreview,
     onValid(current) {
-        const item = formDataToItem(new FormData(current), {
+        const result = formDataToItem(new FormData(current), {
             id: `m-${crypto.randomUUID().slice(0, 8)}`,
             seasons: [],
         });
-        showPreview(item);
+        if (!result.ok) {
+            hidePreview();
+            showModelError(current, result.field);
+            return;
+        }
+        showPreview(result.item);
     },
 };
 form.noValidate = true;

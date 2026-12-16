@@ -160,6 +160,13 @@ export function showFieldError(
   }
 }
 
+export function showModelError(form: HTMLFormElement, name: string): void {
+  const control = form.elements.namedItem(name);
+  if (control instanceof Element && isFormField(control)) {
+    showFieldError(control, "Некоректне значення поля");
+  }
+}
+
 export function clearFieldError(field: FormField): void {
   for (const item of groupMembers(field)) {
     item.removeAttribute("aria-invalid");
