@@ -3,19 +3,26 @@ import { findItem, items } from "./data.js";
 import { readItemId } from "./details.js";
 import { requireElement } from "./dom.js";
 import { fillForm, formDataToItem, todayIso } from "./form-data.js";
-import { handleFieldBlur, handleFieldChange, handleFieldInput, handleReset, handleSubmit } from "./form-validation.js";
+import { createRuleMap, handleFieldBlur, handleFieldChange, handleFieldInput, handleReset, handleSubmit, } from "./form-validation.js";
 import { itemFieldRules } from "./validators.js";
-const form = requireElement(document, "#edit-film");
-const summary = requireElement(document, "#edit-film-errors");
-const preview = requireElement(document, "#edit-film-preview");
-const previewList = requireElement(document, "#edit-film-preview-list");
-const previewJson = requireElement(document, "#edit-film-preview-json");
-const template = requireElement(document, "#card-template");
-const heading = requireElement(document, "#edit-title");
-const crumb = requireElement(document, "#crumb-current");
-const missing = requireElement(document, "#edit-missing");
-const currentImage = requireElement(document, "#current-image");
+const form = requireElement("#edit-film", HTMLFormElement);
+const summary = requireElement("#edit-film-errors", HTMLElement);
+const preview = requireElement("#edit-film-preview", HTMLElement);
+const previewList = requireElement("#edit-film-preview-list", HTMLElement);
+const previewJson = requireElement("#edit-film-preview-json", HTMLElement);
+const template = requireElement("#card-template", HTMLTemplateElement);
+const heading = requireElement("#edit-title", HTMLElement);
+const crumb = requireElement("#crumb-current", HTMLElement);
+const missing = requireElement("#edit-missing", HTMLElement);
+const currentImage = requireElement("#current-image", HTMLElement);
 const item = findItem(items, readItemId(window.location.search));
+function readFormType() {
+    const control = form.elements.namedItem("type");
+    if (control instanceof HTMLSelectElement || control instanceof HTMLInputElement) {
+        return control.value === "series" ? "series" : "film";
+    }
+    return "film";
+}
 if (item === null) {
     form.hidden = true;
     preview.hidden = true;
@@ -25,44 +32,48 @@ if (item === null) {
     document.title = "Не знайдено – Фільми";
 }
 else {
-    heading.textContent = `Редагування: ${item.title}`;
-    crumb.textContent = `Редагування: ${item.title}`;
-    document.title = `Редагування: ${item.title} – Фільми`;
-    fillForm(form, item);
+    const currentItem = item;
+    heading.textContent = `Редагування: ${currentItem.title}`;
+    crumb.textContent = `Редагування: ${currentItem.title}`;
+    document.title = `Редагування: ${currentItem.title} – Фільми`;
+    fillForm(form, currentItem);
     currentImage.hidden = false;
-    currentImage.textContent = `Поточний постер: ${item.posterSrc ?? "не вказано"}. Новий файл можна обрати нижче.`;
-    if (form.elements.image) {
-        form.elements.image.required = false;
+    currentImage.textContent = `Поточний постер: ${currentItem.image || "не вказано"}. Новий файл можна обрати нижче.`;
+    const imageControl = form.elements.namedItem("image");
+    if (imageControl instanceof HTMLInputElement) {
+        imageControl.required = false;
     }
     const options = {
-        rules: itemFieldRules,
+        rules: createRuleMap(itemFieldRules),
         summary,
         dependents: { type: ["seasons"] },
         getContext() {
             return {
                 items,
-                currentId: item.id,
+                currentId: currentItem.id,
                 today: todayIso(),
-                type: form.elements.type?.value ?? "film"
+                category: currentItem.category,
+                type: readFormType(),
             };
         },
         restore() {
-            fillForm(form, item);
-            if (form.elements.image) {
-                form.elements.image.value = "";
+            fillForm(form, currentItem);
+            const resetImageControl = form.elements.namedItem("image");
+            if (resetImageControl instanceof HTMLInputElement) {
+                resetImageControl.value = "";
             }
         },
         onInvalid: hidePreview,
         onReset: hidePreview,
         onValid(current) {
             showPreview(formDataToItem(new FormData(current), {
-                id: item.id,
-                posterSrc: item.posterSrc,
-                posterAlt: item.posterAlt,
-                fullDescription: item.fullDescription,
-                seasons: item.seasons
+                id: currentItem.id,
+                image: currentItem.image,
+                imageAlt: currentItem.imageAlt,
+                fullDescription: currentItem.fullDescription,
+                seasons: currentItem.type === "series" ? currentItem.seasons : [],
             }));
-        }
+        },
     };
     form.noValidate = true;
     form.addEventListener("input", (event) => handleFieldInput(event, options));
@@ -79,11 +90,14 @@ function hidePreview() {
 function showPreview(next) {
     const entry = document.createElement("li");
     entry.className = "catalog__item";
-    entry.append(createCard({
-        ...next,
-        posterSrc: next.posterSrc || "images/placeholder.svg",
-        posterAlt: next.posterAlt || next.title
-    }, template, document.baseURI));
+    const previewItem = next.image !== ""
+        ? next
+        : {
+            ...next,
+            image: "placeholder.jpg",
+            imageAlt: next.imageAlt !== "" ? next.imageAlt : next.title,
+        };
+    entry.append(createCard(previewItem, template, document.baseURI));
     previewList.replaceChildren(entry);
     previewJson.textContent = JSON.stringify(next, null, 2);
     preview.hidden = false;

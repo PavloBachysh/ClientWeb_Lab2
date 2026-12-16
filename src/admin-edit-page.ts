@@ -1,0 +1,124 @@
+import { createCard } from "./card.js";
+import { findItem, items } from "./data.js";
+import { readItemId } from "./details.js";
+import { requireElement } from "./dom.js";
+import { fillForm, formDataToItem, todayIso } from "./form-data.js";
+import {
+  createRuleMap,
+  handleFieldBlur,
+  handleFieldChange,
+  handleFieldInput,
+  handleReset,
+  handleSubmit,
+  type ValidationOptions,
+} from "./form-validation.js";
+import type { ItemType } from "./types/item.js";
+import { itemFieldRules } from "./validators.js";
+
+const form = requireElement("#edit-film", HTMLFormElement);
+const summary = requireElement("#edit-film-errors", HTMLElement);
+const preview = requireElement("#edit-film-preview", HTMLElement);
+const previewList = requireElement("#edit-film-preview-list", HTMLElement);
+const previewJson = requireElement("#edit-film-preview-json", HTMLElement);
+const template = requireElement("#card-template", HTMLTemplateElement);
+const heading = requireElement("#edit-title", HTMLElement);
+const crumb = requireElement("#crumb-current", HTMLElement);
+const missing = requireElement("#edit-missing", HTMLElement);
+const currentImage = requireElement("#current-image", HTMLElement);
+
+const item = findItem(items, readItemId(window.location.search));
+
+function readFormType(): "film" | "series" {
+  const control = form.elements.namedItem("type");
+  if (control instanceof HTMLSelectElement || control instanceof HTMLInputElement) {
+    return control.value === "series" ? "series" : "film";
+  }
+  return "film";
+}
+
+if (item === null) {
+  form.hidden = true;
+  preview.hidden = true;
+  missing.hidden = false;
+  heading.textContent = "Фільм або серіал не знайдено";
+  crumb.textContent = "Не знайдено";
+  document.title = "Не знайдено – Фільми";
+} else {
+  const currentItem = item;
+  heading.textContent = `Редагування: ${currentItem.title}`;
+  crumb.textContent = `Редагування: ${currentItem.title}`;
+  document.title = `Редагування: ${currentItem.title} – Фільми`;
+  fillForm(form, currentItem);
+  currentImage.hidden = false;
+  currentImage.textContent = `Поточний постер: ${currentItem.image || "не вказано"}. Новий файл можна обрати нижче.`;
+
+  const imageControl = form.elements.namedItem("image");
+  if (imageControl instanceof HTMLInputElement) {
+    imageControl.required = false;
+  }
+
+  const options: ValidationOptions = {
+    rules: createRuleMap(itemFieldRules),
+    summary,
+    dependents: { type: ["seasons"] },
+    getContext() {
+      return {
+        items,
+        currentId: currentItem.id,
+        today: todayIso(),
+        category: currentItem.category,
+        type: readFormType(),
+      };
+    },
+    restore() {
+      fillForm(form, currentItem);
+      const resetImageControl = form.elements.namedItem("image");
+      if (resetImageControl instanceof HTMLInputElement) {
+        resetImageControl.value = "";
+      }
+    },
+    onInvalid: hidePreview,
+    onReset: hidePreview,
+    onValid(current) {
+      showPreview(
+        formDataToItem(new FormData(current), {
+          id: currentItem.id,
+          image: currentItem.image,
+          imageAlt: currentItem.imageAlt,
+          fullDescription: currentItem.fullDescription,
+          seasons: currentItem.type === "series" ? currentItem.seasons : [],
+        }),
+      );
+    },
+  };
+
+  form.noValidate = true;
+  form.addEventListener("input", (event) => handleFieldInput(event, options));
+  form.addEventListener("focusout", (event) => handleFieldBlur(event, options));
+  form.addEventListener("change", (event) => handleFieldChange(event, options));
+  form.addEventListener("submit", (event) => handleSubmit(event, options));
+  form.addEventListener("reset", (event) => handleReset(event, options));
+}
+
+function hidePreview(): void {
+  preview.hidden = true;
+  previewList.replaceChildren();
+  previewJson.textContent = "";
+}
+
+function showPreview(next: ItemType): void {
+  const entry = document.createElement("li");
+  entry.className = "catalog__item";
+  const previewItem: ItemType =
+    next.image !== ""
+      ? next
+      : {
+          ...next,
+          image: "placeholder.jpg",
+          imageAlt: next.imageAlt !== "" ? next.imageAlt : next.title,
+        };
+  entry.append(createCard(previewItem, template, document.baseURI));
+  previewList.replaceChildren(entry);
+  previewJson.textContent = JSON.stringify(next, null, 2);
+  preview.hidden = false;
+}
