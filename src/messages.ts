@@ -1,7 +1,4 @@
-export type ConstraintControl =
-  | HTMLInputElement
-  | HTMLSelectElement
-  | HTMLTextAreaElement;
+import type { FormField } from "./form-fields.js";
 
 type ValidityFlag =
   | "valueMissing"
@@ -14,7 +11,7 @@ type ValidityFlag =
   | "stepMismatch"
   | "badInput";
 
-type MessageBuilder = (field: ConstraintControl) => string;
+type MessageBuilder = (field: FormField) => string;
 
 const VALIDITY_FLAGS: readonly ValidityFlag[] = [
   "valueMissing",
@@ -55,7 +52,7 @@ const MESSAGES: Record<ValidityFlag, MessageBuilder> = {
   badInput: () => "Введіть коректне число",
 };
 
-function missingMessage(field: ConstraintControl): string {
+function missingMessage(field: FormField): string {
   if (
     field.dataset.valueMissing !== undefined &&
     field.dataset.valueMissing !== ""
@@ -93,7 +90,7 @@ function missingMessage(field: ConstraintControl): string {
 }
 
 function rangeMessage(
-  field: ConstraintControl,
+  field: FormField,
   edge: "min" | "max",
 ): string {
   const bound =
@@ -128,7 +125,7 @@ function rangeMessage(
     : `Значення має бути не більше ${bound}`;
 }
 
-export function getNativeMessage(field: ConstraintControl | null): string {
+export function getNativeMessage(field: FormField | null): string {
   if (field === null) {
     return "";
   }

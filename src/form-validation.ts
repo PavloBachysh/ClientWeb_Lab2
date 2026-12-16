@@ -1,8 +1,9 @@
-import { getNativeMessage, type ConstraintControl } from "./messages.js";
+import { getFields, isFormField, type FormField } from "./form-fields.js";
+import { getNativeMessage } from "./messages.js";
 import type { ValidationContext, Validator } from "./types/validation.js";
 
 export interface FieldError {
-  field: ConstraintControl;
+  field: FormField;
   message: string;
 }
 
@@ -36,15 +37,7 @@ export function getRules(
   return rules.get(name) ?? [];
 }
 
-function isConstraintControl(element: Element): element is ConstraintControl {
-  return (
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLSelectElement ||
-    element instanceof HTMLTextAreaElement
-  );
-}
-
-function constraintControl(field: ConstraintControl): ConstraintControl {
+function constraintControl(field: FormField): FormField {
   if (!(field instanceof HTMLInputElement) || field.type !== "radio") {
     return field;
   }
@@ -61,7 +54,7 @@ function constraintControl(field: ConstraintControl): ConstraintControl {
   return radios.find((radio) => radio.required) ?? radios[0] ?? field;
 }
 
-function groupMembers(field: ConstraintControl): ConstraintControl[] {
+function groupMembers(field: FormField): FormField[] {
   if (!(field instanceof HTMLInputElement) || field.type !== "radio") {
     return [field];
   }
@@ -69,16 +62,16 @@ function groupMembers(field: ConstraintControl): ConstraintControl[] {
   if (!(elements instanceof RadioNodeList)) {
     return [field];
   }
-  const members: ConstraintControl[] = [];
+  const members: FormField[] = [];
   for (const entry of elements) {
-    if (entry instanceof Element && isConstraintControl(entry)) {
+    if (entry instanceof Element && isFormField(entry)) {
       members.push(entry);
     }
   }
   return members.length > 0 ? members : [field];
 }
 
-function fieldValue(field: ConstraintControl): string {
+function fieldValue(field: FormField): string {
   if (field instanceof HTMLInputElement && field.type === "radio") {
     const group = field.form?.elements.namedItem(field.name);
     if (group instanceof RadioNodeList) {
@@ -93,7 +86,7 @@ function fieldValue(field: ConstraintControl): string {
 }
 
 export function validateField(
-  field: ConstraintControl,
+  field: FormField,
   rules: ReadonlyMap<string, readonly Validator[]>,
   context: ValidationContext,
 ): string {
@@ -117,7 +110,7 @@ export function validateField(
   return "";
 }
 
-export function findErrorElement(field: ConstraintControl): HTMLElement | null {
+export function findErrorElement(field: FormField): HTMLElement | null {
   const describedBy = (field.getAttribute("aria-describedby") ?? "").trim();
   const ids = describedBy !== "" ? describedBy.split(/\s+/) : [];
   for (const id of ids) {
@@ -152,7 +145,7 @@ export function findErrorElement(field: ConstraintControl): HTMLElement | null {
 }
 
 export function showFieldError(
-  field: ConstraintControl,
+  field: FormField,
   message: string,
 ): void {
   for (const item of groupMembers(field)) {
@@ -167,7 +160,7 @@ export function showFieldError(
   }
 }
 
-export function clearFieldError(field: ConstraintControl): void {
+export function clearFieldError(field: FormField): void {
   for (const item of groupMembers(field)) {
     item.removeAttribute("aria-invalid");
     item.setCustomValidity("");
@@ -181,7 +174,7 @@ export function clearFieldError(field: ConstraintControl): void {
   }
 }
 
-function labelOf(field: ConstraintControl): string {
+function labelOf(field: FormField): string {
   if (field instanceof HTMLInputElement && field.type === "radio") {
     const legend = field.closest("fieldset")?.querySelector("legend");
     if (legend instanceof HTMLElement && legend.textContent !== null) {
@@ -224,8 +217,8 @@ export function renderErrorSummary(
   container.hidden = false;
 }
 
-function canValidate(element: Element): element is ConstraintControl {
-  if (!isConstraintControl(element)) {
+function canValidate(element: Element): element is FormField {
+  if (!isFormField(element)) {
     return false;
   }
   if (element.name === "" || element.disabled) {
@@ -253,8 +246,8 @@ export function validateForm(
   const errors: FieldError[] = [];
   const seen = new Set<string>();
 
-  for (const element of form.elements) {
-    if (!(element instanceof Element) || !canValidate(element) || seen.has(element.name)) {
+  for (const element of getFields(form)) {
+    if (!canValidate(element) || seen.has(element.name)) {
       continue;
     }
     seen.add(element.name);
@@ -275,7 +268,7 @@ export function validateForm(
   return true;
 }
 
-function readField(event: Event): ConstraintControl | null {
+function readField(event: Event): FormField | null {
   const target = event.target;
   if (!(target instanceof Element) || !canValidate(target)) {
     return null;
@@ -286,7 +279,7 @@ function readField(event: Event): ConstraintControl | null {
   return target;
 }
 
-function isTextEntry(field: ConstraintControl): boolean {
+function isTextEntry(field: FormField): boolean {
   if (field instanceof HTMLTextAreaElement) {
     return true;
   }
@@ -305,7 +298,7 @@ function isTextEntry(field: ConstraintControl): boolean {
   return false;
 }
 
-function isChoice(field: ConstraintControl): boolean {
+function isChoice(field: FormField): boolean {
   if (field instanceof HTMLSelectElement) {
     return true;
   }
@@ -315,14 +308,14 @@ function isChoice(field: ConstraintControl): boolean {
   return false;
 }
 
-function isErrorShown(field: ConstraintControl): boolean {
+function isErrorShown(field: FormField): boolean {
   return groupMembers(field).some(
     (item) => item.getAttribute("aria-invalid") === "true",
   );
 }
 
 function refreshField(
-  field: ConstraintControl,
+  field: FormField,
   options: ValidationOptions,
 ): void {
   const message = validateField(field, options.rules, options.getContext());
@@ -334,7 +327,7 @@ function refreshField(
 }
 
 function refreshDependents(
-  field: ConstraintControl,
+  field: FormField,
   options: ValidationOptions,
 ): void {
   const names = options.dependents[field.name] ?? [];
@@ -344,7 +337,7 @@ function refreshDependents(
       target instanceof RadioNodeList ? target.item(0) : target;
     if (
       candidate instanceof Element &&
-      isConstraintControl(candidate) &&
+      isFormField(candidate) &&
       isErrorShown(candidate)
     ) {
       refreshField(candidate, options);
@@ -357,8 +350,8 @@ export function clearFormMessages(
   summary: HTMLElement,
 ): void {
   const seen = new Set<string>();
-  for (const element of form.elements) {
-    if (!(element instanceof Element) || !canValidate(element) || seen.has(element.name)) {
+  for (const element of getFields(form)) {
+    if (!canValidate(element) || seen.has(element.name)) {
       continue;
     }
     seen.add(element.name);
