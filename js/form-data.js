@@ -83,7 +83,6 @@ const VALUE_FIELDS = [
     "category",
     "year",
     "duration",
-    "image",
     "plot",
     "addedAt",
     "code",
