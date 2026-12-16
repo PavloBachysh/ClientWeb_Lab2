@@ -1,4 +1,8 @@
-import type { Category } from "./item.js";
+import { CATEGORIES, type Category } from "./item.js";
+
+export const CATEGORY_FILTERS = ["all", ...CATEGORIES] as const;
+
+export type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
 
 export const SORT_KEYS = ["name-asc", "duration-asc", "duration-desc", "year-asc", "year-desc", "added-asc", "added-desc"] as const;
 
@@ -6,7 +10,7 @@ export type SortKey = (typeof SORT_KEYS)[number];
 
 export interface FilterState {
   query: string;
-  category: Category | "all";
+  category: CategoryFilter;
   sort: SortKey;
 }
 

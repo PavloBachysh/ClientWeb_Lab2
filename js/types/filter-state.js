@@ -1,3 +1,5 @@
+import { CATEGORIES } from "./item.js";
+export const CATEGORY_FILTERS = ["all", ...CATEGORIES];
 export const SORT_KEYS = ["name-asc", "duration-asc", "duration-desc", "year-asc", "year-desc", "added-asc", "added-desc"];
 export const DEFAULT_STATE = {
     query: "",
