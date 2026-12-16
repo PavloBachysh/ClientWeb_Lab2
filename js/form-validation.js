@@ -1,29 +1,67 @@
 import { getNativeMessage } from "./messages.js";
+export function createRuleMap(rules) {
+    const map = new Map();
+    for (const [name, validators] of Object.entries(rules)) {
+        if (validators !== undefined) {
+            map.set(name, validators);
+        }
+    }
+    return map;
+}
+export function getRules(rules, name) {
+    return rules.get(name) ?? [];
+}
+function isConstraintControl(element) {
+    return (element instanceof HTMLInputElement ||
+        element instanceof HTMLSelectElement ||
+        element instanceof HTMLTextAreaElement);
+}
 function constraintControl(field) {
-    if (field.type !== "radio") {
+    if (!(field instanceof HTMLInputElement) || field.type !== "radio") {
         return field;
     }
-    const elements = field.form?.elements?.[field.name];
-    const group = elements instanceof RadioNodeList ? [...elements] : [field];
-    return group.find((radio) => radio.required) ?? group[0] ?? field;
+    const elements = field.form?.elements.namedItem(field.name);
+    if (!(elements instanceof RadioNodeList)) {
+        return field;
+    }
+    const radios = [];
+    for (const entry of elements) {
+        if (entry instanceof HTMLInputElement) {
+            radios.push(entry);
+        }
+    }
+    return radios.find((radio) => radio.required) ?? radios[0] ?? field;
 }
 function groupMembers(field) {
-    if (field.type !== "radio") {
+    if (!(field instanceof HTMLInputElement) || field.type !== "radio") {
         return [field];
     }
-    const elements = field.form?.elements?.[field.name];
-    return elements instanceof RadioNodeList ? [...elements] : [field];
+    const elements = field.form?.elements.namedItem(field.name);
+    if (!(elements instanceof RadioNodeList)) {
+        return [field];
+    }
+    const members = [];
+    for (const entry of elements) {
+        if (entry instanceof Element && isConstraintControl(entry)) {
+            members.push(entry);
+        }
+    }
+    return members.length > 0 ? members : [field];
 }
 function fieldValue(field) {
-    if (field.type === "radio") {
-        return field.form?.elements?.[field.name]?.value ?? "";
+    if (field instanceof HTMLInputElement && field.type === "radio") {
+        const group = field.form?.elements.namedItem(field.name);
+        if (group instanceof RadioNodeList) {
+            return group.value;
+        }
+        return field.checked ? field.value : "";
     }
-    if (field.type === "checkbox") {
-        return field.checked;
+    if (field instanceof HTMLInputElement && field.type === "checkbox") {
+        return field.checked ? (field.value !== "" ? field.value : "on") : "";
     }
     return field.value;
 }
-export function validateField(field, rules = {}, context = {}) {
+export function validateField(field, rules, context) {
     const control = constraintControl(field);
     for (const item of groupMembers(field)) {
         item.setCustomValidity("");
@@ -32,8 +70,7 @@ export function validateField(field, rules = {}, context = {}) {
     if (nativeMessage !== "") {
         return nativeMessage;
     }
-    const fieldRules = rules[field.name] ?? [];
-    for (const rule of fieldRules) {
+    for (const rule of getRules(rules, field.name)) {
         const message = rule(fieldValue(field), context);
         if (message !== "") {
             control.setCustomValidity(message);
@@ -44,27 +81,29 @@ export function validateField(field, rules = {}, context = {}) {
 }
 export function findErrorElement(field) {
     const describedBy = (field.getAttribute("aria-describedby") ?? "").trim();
-    const ids = describedBy ? describedBy.split(/\s+/) : [];
+    const ids = describedBy !== "" ? describedBy.split(/\s+/) : [];
     for (const id of ids) {
         if (id.endsWith("-error")) {
             const element = document.getElementById(id);
-            if (element) {
+            if (element instanceof HTMLElement) {
                 return element;
             }
         }
     }
-    if (field.type === "radio") {
+    if (field instanceof HTMLInputElement && field.type === "radio") {
         const fieldset = field.closest("fieldset");
         const fieldsetDescribed = (fieldset?.getAttribute("aria-describedby") ?? "").trim();
-        for (const id of fieldsetDescribed ? fieldsetDescribed.split(/\s+/) : []) {
+        const fieldsetIds = fieldsetDescribed !== "" ? fieldsetDescribed.split(/\s+/) : [];
+        for (const id of fieldsetIds) {
             if (id.endsWith("-error")) {
                 const element = document.getElementById(id);
-                if (element) {
+                if (element instanceof HTMLElement) {
                     return element;
                 }
             }
         }
-        return fieldset?.querySelector(".form__error") ?? null;
+        const fallbackError = fieldset?.querySelector(".form__error") ?? null;
+        return fallbackError instanceof HTMLElement ? fallbackError : null;
     }
     return null;
 }
@@ -72,11 +111,11 @@ export function showFieldError(field, message) {
     for (const item of groupMembers(field)) {
         item.setAttribute("aria-invalid", "true");
     }
-    if (field.type === "radio") {
+    if (field instanceof HTMLInputElement && field.type === "radio") {
         field.closest("fieldset")?.setAttribute("aria-invalid", "true");
     }
     const error = findErrorElement(field);
-    if (error) {
+    if (error !== null) {
         error.textContent = message;
     }
 }
@@ -85,31 +124,28 @@ export function clearFieldError(field) {
         item.removeAttribute("aria-invalid");
         item.setCustomValidity("");
     }
-    if (field.type === "radio") {
+    if (field instanceof HTMLInputElement && field.type === "radio") {
         field.closest("fieldset")?.removeAttribute("aria-invalid");
     }
     const error = findErrorElement(field);
-    if (error) {
+    if (error !== null) {
         error.textContent = "";
     }
 }
 function labelOf(field) {
-    if (field.type === "radio") {
+    if (field instanceof HTMLInputElement && field.type === "radio") {
         const legend = field.closest("fieldset")?.querySelector("legend");
-        if (legend) {
+        if (legend instanceof HTMLElement && legend.textContent !== null) {
             return legend.textContent.trim();
         }
     }
     const label = field.labels?.[0];
-    if (label) {
+    if (label !== undefined && label.textContent !== null) {
         return label.textContent.trim().replace(/\s+/g, " ");
     }
     return field.name;
 }
 export function renderErrorSummary(container, errors) {
-    if (!container) {
-        return;
-    }
     container.replaceChildren();
     if (errors.length === 0) {
         container.hidden = true;
@@ -123,7 +159,7 @@ export function renderErrorSummary(container, errors) {
     for (const error of errors) {
         const item = document.createElement("li");
         const link = document.createElement("a");
-        link.href = error.field.id ? `#${error.field.id}` : "#";
+        link.href = error.field.id !== "" ? `#${error.field.id}` : "#";
         link.textContent = `${labelOf(error.field)}: ${error.message}`;
         item.append(link);
         list.append(item);
@@ -131,59 +167,83 @@ export function renderErrorSummary(container, errors) {
     container.append(title, list);
     container.hidden = false;
 }
-function canValidate(field) {
-    return Boolean(field)
-        && field.nodeType === 1
-        && "validity" in field
-        && field.name !== ""
-        && !field.disabled
-        && field.type !== "hidden"
-        && field.type !== "file"
-        && field.type !== "range"
-        && field.type !== "submit"
-        && field.type !== "reset"
-        && field.type !== "button";
+function canValidate(element) {
+    if (!isConstraintControl(element)) {
+        return false;
+    }
+    if (element.name === "" || element.disabled) {
+        return false;
+    }
+    if (element instanceof HTMLInputElement) {
+        return (element.type !== "hidden" &&
+            element.type !== "file" &&
+            element.type !== "range" &&
+            element.type !== "submit" &&
+            element.type !== "reset" &&
+            element.type !== "button");
+    }
+    return true;
 }
 export function validateForm(form, rules, context, summary) {
     const errors = [];
     const seen = new Set();
-    for (const field of form.elements) {
-        if (!canValidate(field) || seen.has(field.name)) {
+    for (const element of form.elements) {
+        if (!(element instanceof Element) || !canValidate(element) || seen.has(element.name)) {
             continue;
         }
-        seen.add(field.name);
-        const message = validateField(field, rules, context);
+        seen.add(element.name);
+        const message = validateField(element, rules, context);
         if (message === "") {
-            clearFieldError(field);
+            clearFieldError(element);
         }
         else {
-            showFieldError(field, message);
-            errors.push({ field: constraintControl(field), message });
+            showFieldError(element, message);
+            errors.push({ field: constraintControl(element), message });
         }
     }
     renderErrorSummary(summary, errors);
-    if (errors.length > 0 && summary) {
+    if (errors.length > 0) {
         summary.focus();
         return false;
     }
-    return errors.length === 0;
+    return true;
 }
 function readField(event) {
-    const field = event.target;
-    if (!(field instanceof HTMLElement) || !("validity" in field)) {
+    const target = event.target;
+    if (!(target instanceof Element) || !canValidate(target)) {
         return null;
     }
-    if (field.form !== event.currentTarget || !canValidate(field)) {
+    if (target.form !== event.currentTarget) {
         return null;
     }
-    return field;
+    return target;
 }
 function isTextEntry(field) {
-    return field.tagName === "TEXTAREA"
-        || ["text", "search", "email", "tel", "url", "password", "number", "date"].includes(field.type);
+    if (field instanceof HTMLTextAreaElement) {
+        return true;
+    }
+    if (field instanceof HTMLInputElement) {
+        return [
+            "text",
+            "search",
+            "email",
+            "tel",
+            "url",
+            "password",
+            "number",
+            "date",
+        ].includes(field.type);
+    }
+    return false;
 }
 function isChoice(field) {
-    return field.type === "radio" || field.type === "checkbox" || field.tagName === "SELECT";
+    if (field instanceof HTMLSelectElement) {
+        return true;
+    }
+    if (field instanceof HTMLInputElement) {
+        return field.type === "radio" || field.type === "checkbox";
+    }
+    return false;
 }
 function isErrorShown(field) {
     return groupMembers(field).some((item) => item.getAttribute("aria-invalid") === "true");
@@ -198,24 +258,25 @@ function refreshField(field, options) {
     }
 }
 function refreshDependents(field, options) {
-    const dependentsMap = options.dependents ?? {};
-    const names = dependentsMap[field.name] ?? [];
+    const names = options.dependents[field.name] ?? [];
     for (const name of names) {
-        const target = field.form?.elements?.[name];
-        const dependent = target instanceof RadioNodeList ? target[0] : target;
-        if (dependent && "validity" in dependent && isErrorShown(dependent)) {
-            refreshField(dependent, options);
+        const target = field.form?.elements.namedItem(name);
+        const candidate = target instanceof RadioNodeList ? target.item(0) : target;
+        if (candidate instanceof Element &&
+            isConstraintControl(candidate) &&
+            isErrorShown(candidate)) {
+            refreshField(candidate, options);
         }
     }
 }
 export function clearFormMessages(form, summary) {
     const seen = new Set();
-    for (const field of form.elements) {
-        if (!canValidate(field) || seen.has(field.name)) {
+    for (const element of form.elements) {
+        if (!(element instanceof Element) || !canValidate(element) || seen.has(element.name)) {
             continue;
         }
-        seen.add(field.name);
-        clearFieldError(field);
+        seen.add(element.name);
+        clearFieldError(element);
     }
     renderErrorSummary(summary, []);
 }
@@ -245,17 +306,23 @@ export function handleFieldChange(event, options) {
 }
 export function handleSubmit(event, options) {
     event.preventDefault();
+    if (!(event.currentTarget instanceof HTMLFormElement)) {
+        return;
+    }
     const form = event.currentTarget;
     const valid = validateForm(form, options.rules, options.getContext(), options.summary);
     if (!valid) {
         options.onInvalid?.();
         return;
     }
-    options.onValid?.(form);
+    options.onValid(form);
 }
 export function handleReset(event, options) {
+    if (!(event.currentTarget instanceof HTMLFormElement)) {
+        return;
+    }
     const form = event.currentTarget;
-    if (options.restore) {
+    if (options.restore !== undefined) {
         event.preventDefault();
         options.restore();
         clearFormMessages(form, options.summary);
