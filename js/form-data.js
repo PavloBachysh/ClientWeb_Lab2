@@ -83,6 +83,10 @@ export function fillForm(form, item) {
     if (idControl instanceof HTMLInputElement) {
         idControl.value = item.id;
     }
+    const seasons = form.elements.namedItem("seasons");
+    if (seasons instanceof HTMLInputElement) {
+        seasons.value = item.type === "series" ? String(item.seasons.length) : "";
+    }
 }
 export function todayIso(now = new Date()) {
     const year = now.getFullYear();

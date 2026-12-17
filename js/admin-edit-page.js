@@ -5,6 +5,7 @@ import { requireElement } from "./dom.js";
 import { fillForm, formDataToItem, todayIso } from "./form-data.js";
 import { showModelError, createRuleMap, handleFieldBlur, handleFieldChange, handleFieldInput, handleReset, handleSubmit, } from "./form-validation.js";
 import { itemFieldRules } from "./validators.js";
+import { syncTypeGroups } from "./type-switch.js";
 const form = requireElement("#edit-film", HTMLFormElement);
 const summary = requireElement("#edit-film-errors", HTMLElement);
 const preview = requireElement("#edit-film-preview", HTMLElement);
@@ -62,6 +63,7 @@ else {
             if (resetImageControl instanceof HTMLInputElement) {
                 resetImageControl.value = "";
             }
+            syncTypeGroups(form);
         },
         onInvalid: hidePreview,
         onReset: hidePreview,
@@ -87,6 +89,8 @@ else {
     form.addEventListener("change", (event) => handleFieldChange(event, options));
     form.addEventListener("submit", (event) => handleSubmit(event, options));
     form.addEventListener("reset", (event) => handleReset(event, options));
+    form.addEventListener("change", () => syncTypeGroups(form));
+    syncTypeGroups(form);
 }
 function hidePreview() {
     preview.hidden = true;

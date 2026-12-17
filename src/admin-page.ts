@@ -16,6 +16,7 @@ import {
 import { renderStats } from "./stats.js";
 import type { ItemType } from "./types/item.js";
 import { itemFieldRules } from "./validators.js";
+import { syncTypeGroups } from "./type-switch.js";
 
 const stats = requireElement(".catalog__stats", HTMLDListElement);
 renderStats(stats, calculateStats(items), countByCategory(items));
@@ -49,7 +50,10 @@ const options: ValidationOptions = {
     };
   },
   onInvalid: hidePreview,
-  onReset: hidePreview,
+  onReset() {
+    hidePreview();
+    syncTypeGroups(form);
+  },
   onValid(current) {
     const result = formDataToItem(new FormData(current), {
       id: `m-${crypto.randomUUID().slice(0, 8)}`,
@@ -70,6 +74,8 @@ form.addEventListener("focusout", (event) => handleFieldBlur(event, options));
 form.addEventListener("change", (event) => handleFieldChange(event, options));
 form.addEventListener("submit", (event) => handleSubmit(event, options));
 form.addEventListener("reset", (event) => handleReset(event, options));
+form.addEventListener("change", () => syncTypeGroups(form));
+syncTypeGroups(form);
 
 function hidePreview(): void {
   preview.hidden = true;

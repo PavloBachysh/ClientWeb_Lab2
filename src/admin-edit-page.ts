@@ -15,6 +15,7 @@ import {
 } from "./form-validation.js";
 import type { ItemType } from "./types/item.js";
 import { itemFieldRules } from "./validators.js";
+import { syncTypeGroups } from "./type-switch.js";
 
 const form = requireElement("#edit-film", HTMLFormElement);
 const summary = requireElement("#edit-film-errors", HTMLElement);
@@ -77,6 +78,7 @@ if (item === null) {
       if (resetImageControl instanceof HTMLInputElement) {
         resetImageControl.value = "";
       }
+      syncTypeGroups(form);
     },
     onInvalid: hidePreview,
     onReset: hidePreview,
@@ -103,6 +105,8 @@ if (item === null) {
   form.addEventListener("change", (event) => handleFieldChange(event, options));
   form.addEventListener("submit", (event) => handleSubmit(event, options));
   form.addEventListener("reset", (event) => handleReset(event, options));
+  form.addEventListener("change", () => syncTypeGroups(form));
+  syncTypeGroups(form);
 }
 
 function hidePreview(): void {
