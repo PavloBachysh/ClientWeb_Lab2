@@ -176,7 +176,7 @@
             <span id="type-error" class="form__error"></span>
           </p>
 
-          <p class="form__field">
+          <p class="form__field" data-type-group="series">
             <label class="form__label" for="seasons">Кількість сезонів</label>
             <input id="seasons" name="seasons" type="number" min="1" max="100" step="1" inputmode="numeric"
               aria-describedby="seasons-hint seasons-error">
@@ -192,6 +192,8 @@
               <option value="fantasy">Фантастика</option>
               <option value="detective">Детектив</option>
               <option value="horror">Хорор</option>
+              <option value="action">Екшн</option>
+              <option value="thriller">Трилер</option>
             </select>
             <span id="category-error" class="form__error"></span>
           </p>
@@ -204,7 +206,7 @@
             <span id="year-error" class="form__error"></span>
           </p>
 
-          <p class="form__field">
+          <p class="form__field" data-type-group="film">
             <label class="form__label" for="duration">Тривалість, хв.</label>
             <input id="duration" name="duration" type="number" required min="1" max="600" step="1" inputmode="numeric"
               aria-describedby="duration-hint duration-error" title="Вкажіть тривалість (число від 1 до 600)">

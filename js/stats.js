@@ -1,12 +1,21 @@
 import { formatCategory, formatDuration } from "./format.js";
 const DASH = "—";
+function isCategoryKey(key, byCategory) {
+    return Object.prototype.hasOwnProperty.call(byCategory, key);
+}
 export function renderStats(list, stats, byCategory) {
+    const categoryRows = [];
+    for (const [key, count] of Object.entries(byCategory)) {
+        if (isCategoryKey(key, byCategory) && typeof count === "number") {
+            categoryRows.push(statRow(formatCategory(key), String(count)));
+        }
+    }
     const rows = [
         statRow("Кількість", String(stats.count)),
         statRow("Середня тривалість", stats.average === null ? DASH : formatDuration(stats.average)),
         statRow("Сумарна тривалість", stats.total === null ? DASH : formatDuration(stats.total)),
         statRow("Переглянуто", String(stats.watched)),
-        ...Object.entries(byCategory).map(([category, count]) => statRow(formatCategory(category), String(count)))
+        ...categoryRows,
     ];
     list.replaceChildren(...rows);
 }

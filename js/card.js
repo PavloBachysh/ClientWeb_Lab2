@@ -1,36 +1,83 @@
-import { buildDetailsUrl, formatCategory, formatDuration, formatWatched } from "./format.js";
+import { requireElement } from "./dom.js";
+import { buildDetailsUrl, formatCategory, formatDuration, formatWatched, } from "./format.js";
 export function createCard(item, template, pageHref) {
-    const fragment = template.content.cloneNode(true);
-    const listItem = fragment.firstElementChild;
-    const card = listItem.querySelector(".card");
+    const fragment = document.importNode(template.content, true);
+    const card = requireElement(".card", HTMLElement, fragment);
     card.dataset.id = item.id;
     card.dataset.watched = String(item.watched);
     card.classList.add(item.watched ? "card--watched" : "card--unwatched");
     const detailsUrl = buildDetailsUrl(item.id, pageHref);
-    const link = card.querySelector(".card__title-link");
+    const link = requireElement(".card__title-link", HTMLAnchorElement, card);
     link.href = detailsUrl;
     link.textContent = item.title;
-    const image = card.querySelector(".card__media img");
-    image.src = `images/${item.image}` ?? item.posterSrc;
-    image.alt = item.posterAlt;
-    card.querySelector(".card__genre").textContent = formatCategory(item.category);
-    const yearData = card.querySelector(".card__year data");
+    const image = requireElement(".card__media img", HTMLImageElement, card);
+    image.src = `images/${item.image}`;
+    image.alt = item.imageAlt;
+    requireElement(".card__genre", HTMLParagraphElement, card).textContent =
+        formatCategory(item.category);
+    const yearData = requireElement(".card__year data", HTMLDataElement, card);
     yearData.value = String(item.year);
-    yearData.textContent = `${item.year} рік`;
-    card.querySelector(".card__description").textContent = item.shortDescription;
-    const fullDescription = card.querySelector(".card__full-description");
+    yearData.textContent = `${String(item.year)} рік`;
+    requireElement(".card__description", HTMLParagraphElement, card).textContent =
+        item.plot;
+    const fullDescription = requireElement(".card__full-description", HTMLElement, card);
     fullDescription.id = `description-${item.id}`;
-    fullDescription.textContent = item.fullDescription;
-    const toggle = card.querySelector("[data-action='toggle-description']");
+    fullDescription.textContent = item.fullDescription ?? item.plot;
+    const toggle = requireElement("[data-action='toggle-description']", HTMLButtonElement, card);
     toggle.setAttribute("aria-controls", fullDescription.id);
-    const durationData = card.querySelector(".card__duration data");
-    durationData.value = String(item.duration) ?? String(item.durationMinutes);
-    durationData.textContent = formatDuration(item.duration) ?? formatDuration(item.durationMinutes);
-    const status = card.querySelector(".status");
+    const durationData = requireElement(".card__duration data", HTMLDataElement, card);
+    if (item.type === "film") {
+        durationData.value = String(item.duration);
+        durationData.textContent = formatDuration(item.duration);
+    }
+    else {
+        durationData.remove();
+    }
+    const status = requireElement(".status", HTMLElement, card);
     status.classList.add(item.watched ? "status--watched" : "status--unwatched");
     status.textContent = formatWatched(item.watched);
-    const detailsLink = card.querySelector(".card__details-link");
+    const detailsLink = requireElement(".card__details-link", HTMLAnchorElement, card);
     detailsLink.href = detailsUrl;
-    return listItem;
+    return card;
 }
+// import {
+//   buildDetailsUrl,
+//   formatCategory,
+//   formatDuration,
+//   formatWatched
+// } from "./format.js";
+// export function createCard(item, template, pageHref) {
+//   const fragment = template.content.cloneNode(true);
+//   const listItem = fragment.firstElementChild;
+//   const card = listItem.querySelector(".card");
+//   card.dataset.id = item.id;
+//   card.dataset.watched = String(item.watched);
+//   card.classList.add(item.watched ? "card--watched" : "card--unwatched");
+//   const detailsUrl = buildDetailsUrl(item.id, pageHref);
+//   const link = card.querySelector(".card__title-link");
+//   link.href = detailsUrl;
+//   link.textContent = item.title;
+//   const image = card.querySelector(".card__media img");
+//   image.src = `images/${item.image}` ?? item.posterSrc;
+//   image.alt = item.posterAlt;
+//   card.querySelector(".card__genre").textContent = formatCategory(item.category);
+//   const yearData = card.querySelector(".card__year data");
+//   yearData.value = String(item.year);
+//   yearData.textContent = `${item.year} рік`;
+//   card.querySelector(".card__description").textContent = item.shortDescription;
+//   const fullDescription = card.querySelector(".card__full-description");
+//   fullDescription.id = `description-${item.id}`;
+//   fullDescription.textContent = item.fullDescription;
+//   const toggle = card.querySelector("[data-action='toggle-description']");
+//   toggle.setAttribute("aria-controls", fullDescription.id);
+//   const durationData = card.querySelector(".card__duration data");
+//   durationData.value = String(item.duration) ?? String(item.durationMinutes);
+//   durationData.textContent = formatDuration(item.duration) ?? formatDuration(item.durationMinutes);
+//   const status = card.querySelector(".status");
+//   status.classList.add(item.watched ? "status--watched" : "status--unwatched");
+//   status.textContent = formatWatched(item.watched);
+//   const detailsLink = card.querySelector(".card__details-link");
+//   detailsLink.href = detailsUrl;
+//   return listItem;
+// }
 //# sourceMappingURL=card.js.map

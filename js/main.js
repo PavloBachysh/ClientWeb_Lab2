@@ -1,21 +1,21 @@
 import { handleCatalogClick, updateFavoriteCount } from "./actions.js";
 import { renderCatalog } from "./catalog.js";
-import { applyFilters, calculateStats, countByCategory } from "./collection.js";
+import { applyFilters, calculateStats, countByCategory, } from "./collection.js";
 import { items } from "./data.js";
 import { debounce } from "./debounce.js";
 import { requireElement } from "./dom.js";
-import { DEFAULT_STATE, readFilterState, readFilterStateFromSearch, writeFilterState } from "./filters.js";
+import { DEFAULT_STATE, readFilterState, readFilterStateFromSearch, writeFilterState, } from "./filters.js";
 import { formatFilterCategory, formatFoundCount } from "./format.js";
 import { renderStats } from "./stats.js";
 const SEARCH_DELAY_MS = 250;
 let searchRuns = 0;
-const list = requireElement(document, ".catalog__list");
-const template = requireElement(document, "#card-template");
-const counter = requireElement(document, ".favorites");
-const form = requireElement(document, "#catalog-filters");
-const status = requireElement(document, ".catalog__count");
-const resetSort = requireElement(form, "[data-action='reset-sort']");
-const statsList = requireElement(document, ".catalog__stats");
+const list = requireElement(".catalog__list", HTMLUListElement);
+const template = requireElement("#card-template", HTMLTemplateElement);
+const counter = requireElement(".favorites", HTMLElement);
+const form = requireElement("#catalog-filters", HTMLFormElement);
+const status = requireElement(".catalog__count", HTMLElement);
+const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form);
+const statsList = requireElement(".catalog__stats", HTMLDListElement);
 let state = readFilterStateFromSearch(window.location.search);
 writeFilterState(form, state);
 function updatePage() {
@@ -25,7 +25,7 @@ function updatePage() {
         category: state.category,
         categoryLabel: formatFilterCategory(state.category),
         catalogEmpty: items.length === 0,
-        formId: form.id
+        formId: form.id,
     });
     status.textContent = formatFoundCount(visible.length);
     updateFavoriteCount(counter, list);
@@ -37,31 +37,38 @@ function updatePage() {
 }
 const renderQuery = debounce(() => {
     searchRuns += 1;
-    console.log("[debounce] виклик №", searchRuns, "| запит:", form.elements.query.value);
-    state = readFilterState(form);
+    const queryControl = form.elements.namedItem("query");
+    const queryValue = queryControl instanceof HTMLInputElement ? queryControl.value : "";
+    console.log("[debounce] виклик №", searchRuns, "| запит:", queryValue);
+    state = readFilterState(new FormData(form));
     updatePage();
 }, SEARCH_DELAY_MS);
 form.addEventListener("input", (event) => {
-    if (event.target.name !== "query") {
+    if (!(event.target instanceof HTMLInputElement) || event.target.name !== "query") {
         return;
     }
     renderQuery();
 });
 form.addEventListener("change", (event) => {
-    if (event.target.name === "query") {
+    if ((event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLSelectElement) &&
+        event.target.name === "query") {
         return;
     }
-    state = readFilterState(form);
+    state = readFilterState(new FormData(form));
     updatePage();
 });
 resetSort.addEventListener("click", () => {
-    form.elements.sort.value = DEFAULT_STATE.sort;
-    state = readFilterState(form);
+    const sortControl = form.elements.namedItem("sort");
+    if (sortControl instanceof HTMLSelectElement) {
+        sortControl.value = DEFAULT_STATE.sort;
+    }
+    state = readFilterState(new FormData(form));
     updatePage();
 });
 form.addEventListener("submit", (event) => {
     event.preventDefault();
-    state = readFilterState(form);
+    state = readFilterState(new FormData(form));
     updatePage();
 });
 form.addEventListener("reset", () => {
@@ -69,7 +76,7 @@ form.addEventListener("reset", () => {
     updatePage();
 });
 list.addEventListener("click", (event) => {
-    handleCatalogClick(event, counter);
+    handleCatalogClick(event, list, counter);
 });
 updatePage();
 function syncAddress(nextState) {

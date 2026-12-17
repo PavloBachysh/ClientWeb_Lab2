@@ -1,4 +1,5 @@
-import { CATEGORIES, type Category, type ItemType } from "./types/item.js";
+import { isCategory } from "./guards.js";
+import type { Category, ItemType } from "./types/item.js";
 
 const dateFormat = new Intl.DateTimeFormat("uk-UA", {
   dateStyle: "long",
@@ -43,10 +44,6 @@ const seasonForms: PluralForms = {
   many: "серій",
   other: "серії",
 };
-
-function isCategory(value: string): value is Category {
-  return CATEGORIES.some((category) => category === value);
-}
 
 export function categoryLabel(category: Category): string {
   switch (category) {

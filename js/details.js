@@ -1,4 +1,4 @@
-import { formatCategory, formatDate, formatDuration, formatWatched, formatSeasons } from "./format.js";
+import { formatCategory, formatDate, formatDuration, formatSeasons, formatWatched, } from "./format.js";
 export function readItemId(search) {
     const value = new URLSearchParams(search).get("id");
     if (value === null) {
@@ -7,32 +7,48 @@ export function readItemId(search) {
     const id = value.trim();
     return id === "" ? null : id;
 }
-export function renderDetails(article, crumb, review, item) {
+export function renderDetails(article, crumb, review, result) {
+    let item;
+    switch (result.status) {
+        case "found":
+            item = result.item;
+            break;
+        case "missing-id":
+        case "not-found":
+            item = null;
+            break;
+        default: {
+            const unreachable = result;
+            throw new Error(`Невідомий результат ${String(unreachable)}`);
+        }
+    }
     const found = item !== null;
-    if (review) {
+    if (review !== null) {
         review.hidden = !found;
     }
-    document.title = found ? `${item.title} — Фільми` : "Фільм не знайдено — Фільми";
-    const breadcrumbs = crumb?.closest(".breadcrumbs");
-    const categoryLink = breadcrumbs?.querySelector(".breadcrumbs__item:first-child a");
-    if (breadcrumbs) {
+    document.title =
+        item !== null ? `${item.title} — Фільми` : "Фільм не знайдено — Фільми";
+    const breadcrumbs = crumb?.closest(".breadcrumbs") ?? null;
+    const categoryLink = breadcrumbs?.querySelector(".breadcrumbs__item:first-child a") ?? null;
+    if (breadcrumbs instanceof HTMLElement) {
         breadcrumbs.hidden = !found;
     }
-    if (found && categoryLink) {
+    if (item !== null && categoryLink instanceof HTMLAnchorElement) {
         categoryLink.textContent = formatCategory(item.category);
         categoryLink.href = `index.html?category=${encodeURIComponent(item.category)}`;
     }
-    if (crumb) {
-        crumb.textContent = found ? item.title : "Фільм не знайдено";
+    if (crumb !== null) {
+        crumb.textContent = item !== null ? item.title : "Фільм не знайдено";
     }
-    article.replaceChildren(...(found ? createItemSections(item) : createNotFoundSections()));
+    article.replaceChildren(...(item !== null ? createItemSections(item) : createNotFoundSections()));
 }
 function createNotFoundSections() {
     const heading = document.createElement("h1");
     heading.id = "item-title";
     heading.textContent = "Фільм не знайдено";
     const message = document.createElement("p");
-    message.textContent = "Позицію не знайдено. Перевірте адресу або поверніться до каталогу.";
+    message.textContent =
+        "Позицію не знайдено. Перевірте адресу або поверніться до каталогу.";
     const backParagraph = document.createElement("p");
     const backLink = document.createElement("a");
     backLink.className = "button button--secondary";
@@ -49,8 +65,8 @@ function createItemSections(item) {
     layout.className = "item-layout";
     layout.append(createPoster(item), createPlot(item), createSpecs(item));
     const sections = [title, createToc(item), layout];
-    if (Array.isArray(item.seasons) && item.seasons.length > 0) {
-        sections.push(createSeasonsTable(item));
+    if (item.type === "series" && item.seasons.length > 0) {
+        sections.push(createSeasonsTable(item.seasons));
     }
     return sections;
 }
@@ -65,9 +81,9 @@ function createToc(item) {
     const links = [
         ["#item-photo", "Фото"],
         ["#item-short-plot", "Короткий сюжет"],
-        ["#item-description", "Опис"]
+        ["#item-description", "Опис"],
     ];
-    if (Array.isArray(item.seasons) && item.seasons.length > 0) {
+    if (item.type === "series" && item.seasons.length > 0) {
         links.push(["#item-seasons", "Сезони та випуски"]);
     }
     links.push(["#item-review", "Відгук"]);
@@ -92,14 +108,8 @@ function createPoster(item) {
     heading.textContent = "Фото";
     const figure = document.createElement("figure");
     const picture = document.createElement("picture");
-    const posterPath = item.posterSrc ?? (item.image ? `images/${item.image}` : "");
-    const altText = item.posterAlt ?? item.imageAlt ?? item.title;
-    if (item.posterWebp) {
-        const source = document.createElement("source");
-        source.srcset = item.posterWebp;
-        source.type = "image/webp";
-        picture.append(source);
-    }
+    const posterPath = item.image !== "" ? `images/${item.image}` : "";
+    const altText = item.imageAlt !== "" ? item.imageAlt : item.title;
     const image = document.createElement("img");
     image.src = posterPath;
     image.width = 300;
@@ -120,7 +130,10 @@ function createPlot(item) {
     heading.id = "item-short-plot-title";
     heading.textContent = "Короткий сюжет";
     const paragraph = document.createElement("p");
-    paragraph.textContent = item.fullDescription ?? item.shortDescription ?? item.description ?? "";
+    paragraph.textContent =
+        item.fullDescription !== null && item.fullDescription !== ""
+            ? item.fullDescription
+            : item.plot;
     section.append(heading, paragraph);
     return section;
 }
@@ -133,21 +146,26 @@ function createSpecs(item) {
     heading.textContent = "Опис";
     const list = document.createElement("dl");
     list.className = "specs";
-    list.append(createPair("Жанр", textValue(formatCategory(item.category))), createPair("Рік випуску", dataValue(item.year, `${item.year} рік`)), createPair("Тривалість", dataValue(item.duration, formatDuration(item.duration))));
-    if (item.addedAt) {
+    list.append(createPair("Жанр", textValue(formatCategory(item.category))), createPair("Рік випуску", dataValue(String(item.year), `${item.year} рік`)));
+    if (item.type === "film") {
+        list.append(createPair("Тривалість", dataValue(String(item.duration), formatDuration(item.duration))));
+    }
+    if (item.addedAt !== "") {
         const added = document.createElement("time");
         added.dateTime = item.addedAt;
         added.textContent = formatDate(item.addedAt);
         list.append(createPair("Дата додавання", added));
     }
     const status = document.createElement("span");
-    status.className = item.watched ? "status status--watched" : "status status--unwatched";
+    status.className = item.watched
+        ? "status status--watched"
+        : "status status--unwatched";
     status.textContent = formatWatched(item.watched);
     list.append(createPair("Стан", status));
     section.append(heading, list);
     return section;
 }
-function createSeasonsTable(item) {
+function createSeasonsTable(seasons) {
     const section = document.createElement("section");
     section.id = "item-seasons";
     section.setAttribute("aria-labelledby", "item-seasons-title");
@@ -160,18 +178,25 @@ function createSeasonsTable(item) {
     caption.textContent = "Сезони та випуски";
     const head = document.createElement("thead");
     const headRow = document.createElement("tr");
-    ["Сезон/Випуск", "Рік", "Кількість епізодів"].forEach((label, index) => {
+    const headers = [
+        ["Сезон/Випуск", false],
+        ["Рік", true],
+        ["Кількість епізодів", true],
+    ];
+    headers.forEach(([label, isNumeric], index) => {
         const cell = document.createElement("th");
         cell.scope = "col";
         cell.textContent = label;
-        if (index > 0) {
-            cell.className = "data-table__number";
+        if (index > 0 || isNumeric) {
+            if (index > 0) {
+                cell.className = "data-table__number";
+            }
         }
         headRow.append(cell);
     });
     head.append(headRow);
     const body = document.createElement("tbody");
-    for (const season of item.seasons) {
+    for (const season of seasons) {
         body.append(createSeasonRow(season));
     }
     table.append(caption, head, body);
@@ -182,15 +207,13 @@ function createSeasonRow(season) {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     name.scope = "row";
-    name.textContent = season.title ?? season.name ?? `Сезон ${season.number}`;
+    name.textContent = season.title;
     const yearCell = document.createElement("td");
     yearCell.className = "data-table__number";
-    yearCell.append(dataValue(season.year ?? "", String(season.year ?? "")));
+    yearCell.append(dataValue(String(season.year), String(season.year)));
     const lengthCell = document.createElement("td");
     lengthCell.className = "data-table__number";
-    const rawValue = season.durationMinutes ?? season.episodes ?? "";
-    const formattedText = typeof rawValue === "number" ? formatSeasons(rawValue) : String(rawValue);
-    lengthCell.append(dataValue(rawValue, formattedText));
+    lengthCell.append(dataValue(String(season.episodesCount), formatSeasons(season.episodesCount)));
     row.append(name, yearCell, lengthCell);
     return row;
 }
@@ -213,7 +236,7 @@ function textValue(text) {
 }
 function dataValue(value, text) {
     const data = document.createElement("data");
-    data.value = String(value);
+    data.value = value;
     data.textContent = text;
     return data;
 }

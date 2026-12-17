@@ -3,7 +3,7 @@ import type { ItemType } from "./types/item.js";
 export const items: readonly ItemType[] = [
   {
     id: "m1",
-    code: "DAD-94",
+    code: "DAND-94",
     title: "Dumb and Dumber",
     category: "comedy",
     year: 1994,
@@ -18,7 +18,7 @@ export const items: readonly ItemType[] = [
   },
   {
     id: "m2",
-    code: "INT-14",
+    code: "INTR-14",
     title: "Interstellar",
     category: "fantasy",
     year: 2014,
@@ -44,7 +44,7 @@ export const items: readonly ItemType[] = [
     imageAlt: "Постер детективу Knives Out зі складною родинною інтригою",
     plot: "Детектив святкує день народження, а зранку його знаходять мертвим.",
     fullDescription: "Після загадкової смерті відомого автора кримінальних романів Гарлана Тромбі одразу після його 85-річчя приватний детектив Бенуа Блан прибуває до маєтку, де кожен член родини має власний мотив.",
-    code: "KNO-19",
+    code: "KNOT-19",
   },
   {
     id: "m4",
@@ -59,7 +59,7 @@ export const items: readonly ItemType[] = [
     imageAlt: "Постер фільму жахів Astral у темних тонах",
     plot: "Маленький хлопчик страждає від припадків, під час яких бачить потойбічний світ.",
     fullDescription: "Звичайна родина переїжджає до нового будинку, але після незрозумілого нещасного випадку їхній син опиняється в глибокій комі, а його свідомість стає містком для темних сутностей з астрального виміру.",
-    code: "AST-10",
+    code: "ASTR-10",
   },
   {
     id: "m5",
@@ -74,7 +74,7 @@ export const items: readonly ItemType[] = [
     imageAlt: "Постер фільму The Matrix із Нео, Трініті та Морфеусом",
     plot: "Головний герой фільму - програміст, який виявляється у світі, де реальність виявляється ілюзією.",
     fullDescription: "Хакер Нео дізнається від загадкового повстанця Морфеуса, що звичний світ навколо людей — це комп’ютерна симуляція, створена розумними машинами, і приєднується до боротьби за звільнення людства.",
-    code: "MAT-99",
+    code: "MTRX-99",
   },
   {
     id: "m6",
@@ -89,7 +89,7 @@ export const items: readonly ItemType[] = [
     imageAlt: "Постер фільму Тенет зі сценами бою та інверсії часу",
     plot: "Секретний агент опановує інверсію часу, щоб запобігти Третій світовій війні та знищенню людства.",
     fullDescription: "Науково-фантастичний шпигунський трилер Крістофера Нолана. Озброєний лише одним словом — «Тенет» — і борючись за виживання всього світу, таємний агент Протагоніст подорожує сутінковим світом міжнародного шпигунства з місією, що розгортається за межами звичного плину часу. Це не подорож у часі, а його інверсія, за допомогою якої герою належить зупинити катастрофу, запущену з майбутнього.",
-    code: "TEN-20",
+    code: "TENT-20",
   },
   {
     id: "m7",
@@ -104,7 +104,7 @@ export const items: readonly ItemType[] = [
     imageAlt: "Постер фільму Назад у майбутнє з Марті Макфлаєм та автомобілем DeLorean",
     plot: "Підліток випадково переміщується в 1955 рік на машині часу DeLorean і має звести власних батьків.",
     fullDescription: "Культова науково-фантастична пригодницька комедія Роберта Земекіса про школяра Марті Макфлая, який завдяки експерименту дивакуватого винахідника доктора Емметта Брауна опиняється в 1955 році за кермом машини часу, створеної на базі DeLorean. Випадково порушивши хід подій і завадивши знайомству батьків у юності, Марті ризикує власним існуванням і тепер повинен не лише повернутися в 1985 рік, а й виправити минуле за допомогою удару блискавки.",
-    code: "BTT-85",
+    code: "BTTF-85",
   },
   {
     id: "m8",
@@ -119,12 +119,12 @@ export const items: readonly ItemType[] = [
     imageAlt: "Постер мультфільму Шрек із зеленним огром, Віслюком та принцесою Фіоною",
     plot: "Іронічна казкова франшиза про буркотливого огра Шрека, його балакучого друга Віслюка та принцесу Фіону.",
     fullDescription: "Культова анімаційна комедійна франшиза студії DreamWorks, що пародіює класичні казки. Історія починається з того, як зелений огр Шрек змушений вирушити у небезпечну подорож разом із балакучим Віслюком, щоб урятувати принцесу Фіону від вогнедишного дракона та повернути спокій на своєму болоті, а згодом переростає у масштабну сагу про кохання, дружбу, сімейне життя та прийняття себе.",
-    code: "SRE-01",
+    code: "SREK-01",
   },
   {
     id: "m9",
     title: "Євротур",
-    code: "EUR-04",
+    code: "EURT-04",
     category: "comedy",
     year: 2004,
     addedAt: "2026-12-01",
@@ -139,7 +139,7 @@ export const items: readonly ItemType[] = [
   {
     id: "m10",
     title: "Ілюзія обману",
-    code: "NYS-13",
+    code: "NYSM-13",
     category: "thriller",
     year: 2013,
     addedAt: "2026-12-01",
@@ -154,7 +154,7 @@ export const items: readonly ItemType[] = [
   {
     id: "m11",
     title: "Їжак Сонік",
-    code: "SON-20",
+    code: "SONC-20",
     category: "comedy",
     year: 2020,
     addedAt: "2026-12-01",
@@ -169,7 +169,7 @@ export const items: readonly ItemType[] = [
   {
     id: "m12",
     title: "Ґодзілла",
-    code: "GOD-14",
+    code: "GODZ-14",
     category: "fantasy",
     year: 2014,
     addedAt: "2026-12-01",
@@ -184,7 +184,7 @@ export const items: readonly ItemType[] = [
   {
     id: "m13",
     title: "Аватар",
-    code: "AVT-09",
+    code: "AVTR-09",
     category: "fantasy",
     year: 2009,
     addedAt: "2026-12-01",
@@ -199,9 +199,20 @@ export const items: readonly ItemType[] = [
   
 ];
 
-export function findItem(items: readonly ItemType[] , id: string | null): ItemType | null {
-  if (typeof id !== "string" || id === "") {
-    return null;
+export type LookupResult =
+  | { status: "found"; item: ItemType }
+  | { status: "missing-id" }
+  | { status: "not-found"; id: string };
+
+export function lookupItem(
+  items: readonly ItemType[],
+  id: string | null,
+): LookupResult {
+  if (id === null) {
+    return { status: "missing-id" };
   }
-  return items.find((item) => item.id === id) ?? null;
+  const item = items.find((candidate) => candidate.id === id);
+  return item === undefined
+    ? { status: "not-found", id }
+    : { status: "found", item };
 }

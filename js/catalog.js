@@ -1,4 +1,5 @@
 import { createCard } from "./card.js";
+import { requireElement } from "./dom.js";
 import { createHighlightedText } from "./highlight.js";
 export function createEmptyState() {
     const item = document.createElement("li");
@@ -21,8 +22,8 @@ export function renderCatalog(list, items, template, pageHref, view = {}) {
         const entry = document.createElement("li");
         entry.className = "catalog__item";
         const card = createCard(item, template, pageHref);
-        const title = card.querySelector(".card__title-link");
-        title.replaceChildren(...createHighlightedText(item.title, query));
+        const titleLink = requireElement(".card__title-link", HTMLAnchorElement, card);
+        titleLink.replaceChildren(...createHighlightedText(item.title, query));
         entry.append(card);
         return entry;
     });
@@ -49,7 +50,9 @@ function createFilteredEmptyState(view) {
     const reset = document.createElement("button");
     reset.className = "button button--secondary";
     reset.type = "reset";
-    reset.setAttribute("form", view.formId);
+    if (view.formId !== undefined && view.formId !== "") {
+        reset.setAttribute("form", view.formId);
+    }
     reset.textContent = "Скинути фільтри";
     item.append(message, reset);
     return item;
