@@ -199,9 +199,20 @@ export const items: readonly ItemType[] = [
   
 ];
 
-export function findItem(items: readonly ItemType[] , id: string | null): ItemType | null {
-  if (typeof id !== "string" || id === "") {
-    return null;
+export type LookupResult =
+  | { status: "found"; item: ItemType }
+  | { status: "missing-id" }
+  | { status: "not-found"; id: string };
+
+export function lookupItem(
+  items: readonly ItemType[],
+  id: string | null,
+): LookupResult {
+  if (id === null) {
+    return { status: "missing-id" };
   }
-  return items.find((item) => item.id === id) ?? null;
+  const item = items.find((candidate) => candidate.id === id);
+  return item === undefined
+    ? { status: "not-found", id }
+    : { status: "found", item };
 }

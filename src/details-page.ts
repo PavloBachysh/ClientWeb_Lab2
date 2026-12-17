@@ -1,4 +1,4 @@
-import { findItem, items } from "./data.js";
+import { lookupItem, items } from "./data.js";
 import { readItemId, renderDetails } from "./details.js";
 import { requireElement } from "./dom.js";
 
@@ -13,5 +13,5 @@ renderDetails(
   container,
   crumb,
   review,
-  findItem(items, readItemId(window.location.search)),
+  lookupItem(items, readItemId(window.location.search)),
 );

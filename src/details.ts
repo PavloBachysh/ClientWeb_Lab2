@@ -6,6 +6,7 @@ import {
   formatWatched,
 } from "./format.js";
 import type { ItemType, Season } from "./types/item.js";
+import type { LookupResult } from "./data.js";
 
 export function readItemId(search: string): string | null {
   const value = new URLSearchParams(search).get("id");
@@ -20,8 +21,22 @@ export function renderDetails(
   article: HTMLElement,
   crumb: HTMLElement | null,
   review: HTMLElement | null,
-  item: ItemType | null,
+  result: LookupResult,
 ): void {
+  let item: ItemType | null;
+  switch (result.status) {
+    case "found":
+      item = result.item;
+      break;
+    case "missing-id":
+    case "not-found":
+      item = null;
+      break;
+    default: {
+      const unreachable: never = result;
+      throw new Error(`Невідомий результат ${String(unreachable)}`);
+    }
+  }
   const found = item !== null;
 
   if (review !== null) {

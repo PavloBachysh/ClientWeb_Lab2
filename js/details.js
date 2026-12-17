@@ -7,7 +7,21 @@ export function readItemId(search) {
     const id = value.trim();
     return id === "" ? null : id;
 }
-export function renderDetails(article, crumb, review, item) {
+export function renderDetails(article, crumb, review, result) {
+    let item;
+    switch (result.status) {
+        case "found":
+            item = result.item;
+            break;
+        case "missing-id":
+        case "not-found":
+            item = null;
+            break;
+        default: {
+            const unreachable = result;
+            throw new Error(`Невідомий результат ${String(unreachable)}`);
+        }
+    }
     const found = item !== null;
     if (review !== null) {
         review.hidden = !found;

@@ -1,5 +1,5 @@
 import { createCard } from "./card.js";
-import { findItem, items } from "./data.js";
+import { lookupItem, items } from "./data.js";
 import { readItemId } from "./details.js";
 import { requireElement } from "./dom.js";
 import { fillForm, formDataToItem, todayIso } from "./form-data.js";
@@ -28,7 +28,8 @@ const crumb = requireElement("#crumb-current", HTMLElement);
 const missing = requireElement("#edit-missing", HTMLElement);
 const currentImage = requireElement("#current-image", HTMLElement);
 
-const item = findItem(items, readItemId(window.location.search));
+const result = lookupItem(items, readItemId(window.location.search));
+const item = result.status === "found" ? result.item : null;
 
 function readFormType(): "film" | "series" {
   const control = form.elements.namedItem("type");

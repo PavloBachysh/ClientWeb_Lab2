@@ -195,10 +195,13 @@ export const items = [
         fullDescription: "Науково-фантастичний фільм Джеймса Кемерона про паралізованого колишнього морського піхотинця Джейка Саллі, який потрапляє на далекий місяць Пандора та за допомогою «аватара» — біологічного тіла представника народу наві — бере участь у місії освоєння багатих ресурсів. Зближуючись із місцевими жителями та їхньою природою, він змушений зробити вибір між наказами землян і захистом нового світу.",
     }
 ];
-export function findItem(items, id) {
-    if (typeof id !== "string" || id === "") {
-        return null;
+export function lookupItem(items, id) {
+    if (id === null) {
+        return { status: "missing-id" };
     }
-    return items.find((item) => item.id === id) ?? null;
+    const item = items.find((candidate) => candidate.id === id);
+    return item === undefined
+        ? { status: "not-found", id }
+        : { status: "found", item };
 }
 //# sourceMappingURL=data.js.map
