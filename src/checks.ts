@@ -6,6 +6,10 @@ import {
   validateSeasonsByType,
   validateTitleUnique,
 } from "./validators.js";
+import { isCardAction } from "./actions.js";
+import { DEFAULT_STATE, readFilterState } from "./filters.js";
+import { parseOptionalNumber } from "./form-values.js";
+import { isCategory, isSortKey } from "./guards.js";
 
 let totalChecks = 0;
 let failedChecks = 0;
@@ -226,3 +230,39 @@ if (failedChecks === 0) {
 } else {
   console.warn(`Провалено перевірок: ${failedChecks} з ${totalChecks}`);
 }
+
+// ЛР12
+function toFormData(values: Record<string, string>): FormData {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(values)) {
+    data.set(name, value);
+  }
+  return data;
+}
+
+console.assert(isCategory("comedy"), "isCategory: коректне значення");
+console.assert(!isCategory("Comedy"), "isCategory: інший регістр");
+console.assert(!isCategory(""), "isCategory: порожній рядок");
+console.assert(isSortKey(DEFAULT_STATE.sort), "isSortKey: коректне значення");
+console.assert(!isCardAction(undefined), "isCardAction: undefined");
+
+const forged = readFilterState(toFormData({ category: "hack", sort: "hack" }));
+console.assert(
+  forged.category === DEFAULT_STATE.category && forged.sort === DEFAULT_STATE.sort,
+  "readFilterState: підроблені значення",
+);
+const empty = readFilterState(new FormData());
+console.assert(
+  empty.query === "" && empty.category === DEFAULT_STATE.category,
+  "readFilterState: порожній FormData",
+);
+
+console.assert(parseOptionalNumber("") === null, "parseOptionalNumber: порожній");
+console.assert(parseOptionalNumber("   ") === null, "parseOptionalNumber: пробіли");
+console.assert(parseOptionalNumber("abc") === null, "parseOptionalNumber: не число");
+
+const badCategory = formDataToItem(toFormData({ type: "film", category: "x" }));
+console.assert(
+  !badCategory.ok && badCategory.field === "category",
+  "formDataToItem: некоректна категорія",
+);
