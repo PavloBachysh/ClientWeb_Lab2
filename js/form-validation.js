@@ -306,12 +306,8 @@ export function handleFieldChange(event, options) {
     refreshField(field, options);
     refreshDependents(field, options);
 }
-export function handleSubmit(event, options) {
+export function handleSubmit(event, form, options) {
     event.preventDefault();
-    if (!(event.currentTarget instanceof HTMLFormElement)) {
-        return;
-    }
-    const form = event.currentTarget;
     const valid = validateForm(form, options.rules, options.getContext(), options.summary);
     if (!valid) {
         options.onInvalid?.();
@@ -319,11 +315,7 @@ export function handleSubmit(event, options) {
     }
     options.onValid(form);
 }
-export function handleReset(event, options) {
-    if (!(event.currentTarget instanceof HTMLFormElement)) {
-        return;
-    }
-    const form = event.currentTarget;
+export function handleReset(event, form, options) {
     if (options.restore !== undefined) {
         event.preventDefault();
         options.restore();

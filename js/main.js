@@ -76,9 +76,7 @@ form.addEventListener("reset", () => {
     updatePage();
 });
 list.addEventListener("click", (event) => {
-    if (event instanceof MouseEvent) {
-        handleCatalogClick(event, list, counter);
-    }
+    handleCatalogClick(event, list, counter);
 });
 updatePage();
 function syncAddress(nextState) {

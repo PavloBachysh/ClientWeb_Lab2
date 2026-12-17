@@ -100,9 +100,7 @@ form.addEventListener("reset", () => {
 });
 
 list.addEventListener("click", (event) => {
-  if (event instanceof MouseEvent) {
-    handleCatalogClick(event, list, counter);
-  }
+  handleCatalogClick(event, list, counter);
 });
 
 updatePage();

@@ -88,8 +88,8 @@ else {
     form.addEventListener("input", (event) => handleFieldInput(event, options));
     form.addEventListener("focusout", (event) => handleFieldBlur(event, options));
     form.addEventListener("change", (event) => handleFieldChange(event, options));
-    form.addEventListener("submit", (event) => handleSubmit(event, options));
-    form.addEventListener("reset", (event) => handleReset(event, options));
+    form.addEventListener("submit", (event) => handleSubmit(event, form, options));
+    form.addEventListener("reset", (event) => handleReset(event, form, options));
     form.addEventListener("change", () => syncTypeGroups(form));
     syncTypeGroups(form);
 }

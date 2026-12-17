@@ -376,7 +376,7 @@ export function handleFieldInput(event: Event, options: ValidationOptions): void
   refreshDependents(field, options);
 }
 
-export function handleFieldBlur(event: Event, options: ValidationOptions): void {
+export function handleFieldBlur(event: FocusEvent, options: ValidationOptions): void {
   const field = readField(event);
   if (field === null || !isTextEntry(field)) {
     return;
@@ -394,12 +394,12 @@ export function handleFieldChange(event: Event, options: ValidationOptions): voi
   refreshDependents(field, options);
 }
 
-export function handleSubmit(event: Event, options: ValidationOptions): void {
+export function handleSubmit(
+  event: SubmitEvent,
+  form: HTMLFormElement,
+  options: ValidationOptions,
+): void {
   event.preventDefault();
-  if (!(event.currentTarget instanceof HTMLFormElement)) {
-    return;
-  }
-  const form = event.currentTarget;
   const valid = validateForm(
     form,
     options.rules,
@@ -413,11 +413,11 @@ export function handleSubmit(event: Event, options: ValidationOptions): void {
   options.onValid(form);
 }
 
-export function handleReset(event: Event, options: ValidationOptions): void {
-  if (!(event.currentTarget instanceof HTMLFormElement)) {
-    return;
-  }
-  const form = event.currentTarget;
+export function handleReset(
+  event: Event,
+  form: HTMLFormElement,
+  options: ValidationOptions,
+): void {
   if (options.restore !== undefined) {
     event.preventDefault();
     options.restore();
