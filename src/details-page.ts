@@ -2,7 +2,7 @@ import { readItemId, renderDetails, type DetailsState } from "./details.js";
 import { loadDetails } from "./details-loader.js";
 import { requireElement } from "./dom.js";
 import { NotFoundError } from "./errors.js";
-import { createMockService } from "./mock-service.js";
+import { createMockService, readMockOptions } from "./mock-service.js";
 
 const REQUEST_TIMEOUT_MS = 5000;
 const startedAt = performance.now();
@@ -15,7 +15,7 @@ const crumb = requireElement(
 const review = requireElement("#item-review", HTMLElement);
 const status = requireElement("#details-status", HTMLElement);
 const template = requireElement("#card-template", HTMLTemplateElement);
-const service = createMockService();
+const service = createMockService(readMockOptions(window.location.search));
 
 function show(state: DetailsState): void {
   renderDetails(container, crumb, review, state, template);

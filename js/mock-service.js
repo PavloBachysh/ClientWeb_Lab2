@@ -10,6 +10,26 @@ export const DEFAULT_MOCK_OPTIONS = {
     failureRate: 0,
     random: Math.random,
 };
+export function readMockOptions(search) {
+    const params = new URLSearchParams(search);
+    let { minDelayMs, maxDelayMs, failureRate } = DEFAULT_MOCK_OPTIONS;
+    const delayRaw = params.get("delay");
+    if (delayRaw !== null && delayRaw.trim() !== "") {
+        const delayMs = Number(delayRaw);
+        if (Number.isFinite(delayMs) && delayMs >= 0) {
+            minDelayMs = delayMs;
+            maxDelayMs = delayMs;
+        }
+    }
+    const rateRaw = params.get("failureRate");
+    if (rateRaw !== null && rateRaw.trim() !== "") {
+        const rate = Number(rateRaw);
+        if (Number.isFinite(rate) && rate >= 0 && rate <= 1) {
+            failureRate = rate;
+        }
+    }
+    return { minDelayMs, maxDelayMs, failureRate, random: Math.random };
+}
 function pickDelay(options) {
     const span = options.maxDelayMs - options.minDelayMs;
     return options.minDelayMs + Math.floor(options.random() * (span + 1));

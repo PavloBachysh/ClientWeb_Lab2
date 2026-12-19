@@ -10,7 +10,7 @@ import {
 import { loadCatalog, type CatalogView } from "./catalog-loader.js";
 import type { FilterState } from "./collection.js";
 import { createLatestRequest } from "./latest-request.js";
-import { createMockService } from "./mock-service.js";
+import { createMockService, readMockOptions } from "./mock-service.js";
 
 const SEARCH_DELAY_MS = 250;
 let searchRuns = 0;
@@ -23,7 +23,7 @@ const status = requireElement(".catalog__count", HTMLElement);
 const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form);
 const statsList = requireElement(".catalog__stats", HTMLDListElement);
 
-const service = createMockService();
+const service = createMockService(readMockOptions(window.location.search));
 const nextSignal = createLatestRequest();
 const view: CatalogView = {
   list,

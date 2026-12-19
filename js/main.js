@@ -4,7 +4,7 @@ import { requireElement } from "./dom.js";
 import { DEFAULT_STATE, readFilterState, readFilterStateFromSearch, writeFilterState, } from "./filters.js";
 import { loadCatalog } from "./catalog-loader.js";
 import { createLatestRequest } from "./latest-request.js";
-import { createMockService } from "./mock-service.js";
+import { createMockService, readMockOptions } from "./mock-service.js";
 const SEARCH_DELAY_MS = 250;
 let searchRuns = 0;
 const list = requireElement(".catalog__list", HTMLUListElement);
@@ -14,7 +14,7 @@ const form = requireElement("#catalog-filters", HTMLFormElement);
 const status = requireElement(".catalog__count", HTMLElement);
 const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form);
 const statsList = requireElement(".catalog__stats", HTMLDListElement);
-const service = createMockService();
+const service = createMockService(readMockOptions(window.location.search));
 const nextSignal = createLatestRequest();
 const view = {
     list,
