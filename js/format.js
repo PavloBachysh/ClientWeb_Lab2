@@ -23,6 +23,12 @@ const foundForms = {
     many: "записів",
     other: "записи",
 };
+const seasonCountForms = {
+    one: "сезон",
+    few: "сезони",
+    many: "сезонів",
+    other: "сезону",
+};
 const seasonForms = {
     one: "серія",
     few: "серії",
@@ -78,6 +84,9 @@ export function pluralize(count, forms) {
 export function formatDuration(minutes) {
     return `${numberFormat.format(minutes)} ${pluralize(minutes, minuteForms)}`;
 }
+export function formatSeasonCount(count) {
+    return `${numberFormat.format(count)} ${pluralize(count, seasonCountForms)}`;
+}
 export function formatSeasons(count) {
     return `${numberFormat.format(count)} ${pluralize(count, seasonForms)}`;
 }
@@ -94,10 +103,8 @@ export function formatItemRuntime(item) {
     switch (item.type) {
         case "film":
             return formatDuration(item.duration);
-        case "series": {
-            const totalEpisodes = item.seasons.reduce((sum, season) => sum + season.episodesCount, 0);
-            return formatSeasons(totalEpisodes);
-        }
+        case "series":
+            return formatSeasonCount(item.seasons.length);
         default: {
             const unexpected = item;
             return unexpected;

@@ -1,4 +1,4 @@
-import { formatCategory, formatDate, formatDuration, formatSeasons, formatWatched, } from "./format.js";
+import { formatCategory, formatDate, formatDuration, formatItemRuntime, formatSeasons, formatWatched, } from "./format.js";
 export function readItemId(search) {
     const value = new URLSearchParams(search).get("id");
     if (value === null) {
@@ -149,6 +149,9 @@ function createSpecs(item) {
     list.append(createPair("Жанр", textValue(formatCategory(item.category))), createPair("Рік випуску", dataValue(String(item.year), `${item.year} рік`)));
     if (item.type === "film") {
         list.append(createPair("Тривалість", dataValue(String(item.duration), formatDuration(item.duration))));
+    }
+    else {
+        list.append(createPair("Кількість сезонів", dataValue(String(item.seasons.length), formatItemRuntime(item))));
     }
     if (item.addedAt !== "") {
         const added = document.createElement("time");

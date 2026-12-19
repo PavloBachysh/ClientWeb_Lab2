@@ -2,6 +2,7 @@ import {
   formatCategory,
   formatDate,
   formatDuration,
+  formatItemRuntime,
   formatSeasons,
   formatWatched,
 } from "./format.js";
@@ -215,6 +216,13 @@ function createSpecs(item: ItemType): HTMLElement {
         "Тривалість",
         dataValue(String(item.duration), formatDuration(item.duration)),
       ),
+    );
+  } else{
+    list.append(
+      createPair(
+        "Кількість сезонів",
+        dataValue(String(item.seasons.length), formatItemRuntime(item))
+      )
     );
   }
 
