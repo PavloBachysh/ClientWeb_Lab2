@@ -1,12 +1,9 @@
 import { handleCatalogClick, updateFavoriteCount } from "./actions.js";
-import { renderCatalog } from "./catalog.js";
-import { applyFilters, calculateStats, countByCategory, } from "./collection.js";
-import { items } from "./data.js";
 import { debounce } from "./debounce.js";
 import { requireElement } from "./dom.js";
 import { DEFAULT_STATE, readFilterState, readFilterStateFromSearch, writeFilterState, } from "./filters.js";
-import { formatFilterCategory, formatFoundCount } from "./format.js";
-import { renderStats } from "./stats.js";
+import { loadCatalog } from "./catalog-loader.js";
+import { createMockService } from "./mock-service.js";
 const SEARCH_DELAY_MS = 250;
 let searchRuns = 0;
 const list = requireElement(".catalog__list", HTMLUListElement);
@@ -16,25 +13,39 @@ const form = requireElement("#catalog-filters", HTMLFormElement);
 const status = requireElement(".catalog__count", HTMLElement);
 const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form);
 const statsList = requireElement(".catalog__stats", HTMLDListElement);
+const service = createMockService();
+const view = {
+    list,
+    template,
+    status,
+    statsList,
+    counter,
+    formId: form.id,
+};
 let state = readFilterStateFromSearch(window.location.search);
 writeFilterState(form, state);
 function updatePage() {
-    const visible = applyFilters(items, state);
-    renderCatalog(list, visible, template, document.baseURI, {
-        query: state.query,
-        category: state.category,
-        categoryLabel: formatFilterCategory(state.category),
-        catalogEmpty: items.length === 0,
-        formId: form.id,
-    });
-    status.textContent = formatFoundCount(visible.length);
-    updateFavoriteCount(counter, list);
     resetSort.hidden = state.sort === DEFAULT_STATE.sort;
-    const stats = calculateStats(visible);
-    const byCategory = countByCategory(visible);
-    renderStats(statsList, stats, byCategory);
     syncAddress(state);
+    void loadCatalog(service, view, state);
 }
+// function updatePage(): void {
+//   const visible = applyFilters(items, state);
+//   renderCatalog(list, visible, template, document.baseURI, {
+//     query: state.query,
+//     category: state.category,
+//     categoryLabel: formatFilterCategory(state.category),
+//     catalogEmpty: items.length === 0,
+//     formId: form.id,
+//   });
+//   status.textContent = formatFoundCount(visible.length);
+//   updateFavoriteCount(counter, list);
+//   resetSort.hidden = state.sort === DEFAULT_STATE.sort;
+//   const stats = calculateStats(visible);
+//   const byCategory = countByCategory(visible);
+//   renderStats(statsList, stats, byCategory);
+//   syncAddress(state);
+// }
 const renderQuery = debounce(() => {
     searchRuns += 1;
     const queryControl = form.elements.namedItem("query");
