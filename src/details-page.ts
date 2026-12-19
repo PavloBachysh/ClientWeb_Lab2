@@ -1,6 +1,11 @@
-import { lookupItem, items } from "./data.js";
-import { readItemId, renderDetails } from "./details.js";
+import { readItemId, renderDetails, type DetailsState } from "./details.js";
+import { loadDetails } from "./details-loader.js";
 import { requireElement } from "./dom.js";
+import { NotFoundError } from "./errors.js";
+import { createMockService } from "./mock-service.js";
+
+const REQUEST_TIMEOUT_MS = 5000;
+const startedAt = performance.now();
 
 const container = requireElement("#film article.item", HTMLElement);
 const crumb = requireElement(
@@ -8,10 +13,44 @@ const crumb = requireElement(
   HTMLElement,
 );
 const review = requireElement("#item-review", HTMLElement);
+const status = requireElement("#details-status", HTMLElement);
+const template = requireElement("#card-template", HTMLTemplateElement);
+const service = createMockService();
 
-renderDetails(
-  container,
-  crumb,
-  review,
-  lookupItem(items, readItemId(window.location.search)),
-);
+function show(state: DetailsState): void {
+  renderDetails(container, crumb, review, state, template);
+}
+
+async function showDetails(): Promise<void> {
+  const id = readItemId(window.location.search);
+  if (id === null) {
+    show({ status: "not-found" });
+    return;
+  }
+  status.textContent = "Завантаження…";
+  container.setAttribute("aria-busy", "true");
+  review.hidden = true;
+  try {
+    const data = await loadDetails(
+      service,
+      id,
+      AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    );
+    show({ status: "found", data });
+  } catch (error) {
+    if (error instanceof NotFoundError) {
+      show({ status: "not-found" });
+    } else {
+      console.error(error);
+      show({ status: "error" });
+    }
+  } finally {
+    status.textContent = "";
+    container.removeAttribute("aria-busy");
+    console.log(
+      `Сторінку деталей завантажено за ${Math.round(performance.now() - startedAt)} мс`,
+    );
+  }
+}
+
+void showDetails();

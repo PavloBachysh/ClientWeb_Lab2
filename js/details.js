@@ -1,4 +1,5 @@
 import { formatCategory, formatDate, formatDuration, formatItemRuntime, formatSeasons, formatWatched, } from "./format.js";
+import { createCard } from "./card.js";
 export function readItemId(search) {
     const value = new URLSearchParams(search).get("id");
     if (value === null) {
@@ -7,21 +8,8 @@ export function readItemId(search) {
     const id = value.trim();
     return id === "" ? null : id;
 }
-export function renderDetails(article, crumb, review, result) {
-    let item;
-    switch (result.status) {
-        case "found":
-            item = result.item;
-            break;
-        case "missing-id":
-        case "not-found":
-            item = null;
-            break;
-        default: {
-            const unreachable = result;
-            throw new Error(`Невідомий результат ${String(unreachable)}`);
-        }
-    }
+export function renderDetails(article, crumb, review, state, template) {
+    const item = state.status === "found" ? state.data.item : null;
     const found = item !== null;
     if (review !== null) {
         review.hidden = !found;
@@ -40,7 +28,36 @@ export function renderDetails(article, crumb, review, result) {
     if (crumb !== null) {
         crumb.textContent = item !== null ? item.title : "Фільм не знайдено";
     }
-    article.replaceChildren(...(item !== null ? createItemSections(item) : createNotFoundSections()));
+    article.replaceChildren(...createSections(state, template));
+}
+function createSections(state, template) {
+    switch (state.status) {
+        case "found":
+            return createItemSections(state.data, template);
+        case "not-found":
+            return createNotFoundSections();
+        case "error":
+            return createErrorSections();
+        default: {
+            const unreachable = state;
+            throw new Error(`Невідомий стан ${String(unreachable)}`);
+        }
+    }
+}
+function createErrorSections() {
+    const heading = document.createElement("h1");
+    heading.id = "item-title";
+    heading.textContent = "Не вдалося завантажити сторінку";
+    const message = document.createElement("p");
+    message.textContent =
+        "Сервіс тимчасово недоступний. Спробуйте оновити сторінку пізніше.";
+    const backParagraph = document.createElement("p");
+    const backLink = document.createElement("a");
+    backLink.className = "button button--secondary";
+    backLink.href = "index.html";
+    backLink.textContent = "До каталогу фільмів";
+    backParagraph.append(backLink);
+    return [heading, message, backParagraph];
 }
 function createNotFoundSections() {
     const heading = document.createElement("h1");
@@ -57,20 +74,25 @@ function createNotFoundSections() {
     backParagraph.append(backLink);
     return [heading, message, backParagraph];
 }
-function createItemSections(item) {
+function createItemSections(data, template) {
+    const { item } = data;
     const title = document.createElement("h1");
     title.id = "item-title";
     title.textContent = item.title;
     const layout = document.createElement("div");
     layout.className = "item-layout";
     layout.append(createPoster(item), createPlot(item), createSpecs(item));
-    const sections = [title, createToc(item), layout];
-    if (item.type === "series" && item.seasons.length > 0) {
-        sections.push(createSeasonsTable(item.seasons));
+    const sections = [title, createToc(data), layout];
+    if (data.seasons.length > 0) {
+        sections.push(createSeasonsTable(data.seasons));
+    }
+    sections.push(createReviewsSection(data.reviews));
+    if (data.related.length > 0) {
+        sections.push(createRelatedSection(data.related.slice(0, 3), template));
     }
     return sections;
 }
-function createToc(item) {
+function createToc(data) {
     const nav = document.createElement("nav");
     nav.className = "toc";
     nav.setAttribute("aria-label", "На цій сторінці");
@@ -83,8 +105,12 @@ function createToc(item) {
         ["#item-short-plot", "Короткий сюжет"],
         ["#item-description", "Опис"],
     ];
-    if (item.type === "series" && item.seasons.length > 0) {
+    if (data.seasons.length > 0) {
         links.push(["#item-seasons", "Сезони та випуски"]);
+    }
+    links.push(["#item-reviews", "Відгуки"]);
+    if (data.related.length > 0) {
+        links.push(["#item-related", "Схожі позиції"]);
     }
     links.push(["#item-review", "Відгук"]);
     for (const [href, label] of links) {
@@ -167,6 +193,68 @@ function createSpecs(item) {
     list.append(createPair("Стан", status));
     section.append(heading, list);
     return section;
+}
+function createReviewsSection(reviews) {
+    const section = document.createElement("section");
+    section.id = "item-reviews";
+    section.setAttribute("aria-labelledby", "item-reviews-title");
+    const heading = document.createElement("h2");
+    heading.id = "item-reviews-title";
+    heading.textContent = "Відгуки";
+    section.append(heading);
+    if (reviews === null) {
+        section.append(createParagraph("Відгуки тимчасово недоступні"));
+        return section;
+    }
+    if (reviews.length === 0) {
+        section.append(createParagraph("Відгуків поки немає"));
+        return section;
+    }
+    const list = document.createElement("ul");
+    list.className = "reviews";
+    for (const review of reviews) {
+        const entry = document.createElement("li");
+        const author = document.createElement("strong");
+        author.textContent = review.author;
+        const meta = document.createElement("span");
+        meta.textContent = ` · оцінка ${review.rating} з 5 · `;
+        const date = document.createElement("time");
+        date.dateTime = review.createdAt;
+        date.textContent = formatDate(review.createdAt);
+        const head = document.createElement("p");
+        head.append(author, meta, date);
+        entry.append(head, createParagraph(review.comment));
+        list.append(entry);
+    }
+    section.append(list);
+    return section;
+}
+function createRelatedSection(related, template) {
+    const section = document.createElement("section");
+    section.id = "item-related";
+    section.setAttribute("aria-labelledby", "item-related-title");
+    const heading = document.createElement("h2");
+    heading.id = "item-related-title";
+    heading.textContent = "Схожі позиції";
+    const list = document.createElement("ul");
+    list.className = "catalog__list";
+    for (const other of related) {
+        const entry = document.createElement("li");
+        entry.className = "catalog__item";
+        const card = createCard(other, template, document.baseURI);
+        for (const button of card.querySelectorAll("[data-action]")) {
+            button.remove();
+        }
+        entry.append(card);
+        list.append(entry);
+    }
+    section.append(heading, list);
+    return section;
+}
+function createParagraph(text) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = text;
+    return paragraph;
 }
 function createSeasonsTable(seasons) {
     const section = document.createElement("section");

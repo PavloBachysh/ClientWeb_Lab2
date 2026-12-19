@@ -41,13 +41,14 @@
         <a class="button button--secondary" href="index.html">До каталогу фільмів</a>
       </p>
 
-      <nav class="breadcrumbs" aria-label="Навігаційне меню">
+      <nav class="breadcrumbs" aria-label="Навігаційне меню" hidden>
         <ol class="breadcrumbs__list">
           <li class="breadcrumbs__item"><a href="index.html">Комедія</a></li>
           <li class="breadcrumbs__item"><span aria-current="page">Dumb and Dumber</span></li>
         </ol>
       </nav>
 
+      <p id="details-status" role="status"></p>
       <article class="item" aria-labelledby="item-title"></article>
 
         <!-- <nav class="toc" aria-label="На цій сторінці">
@@ -162,6 +163,35 @@
         </section>
 
     </section>
+
+
+    <template id="card-template">
+        <li class="catalog__item">
+          <article class="card">
+            <h2 class="card__title">
+              <a class="card__title-link" href="details.html"></a>
+            </h2>
+            <p class="card__media">
+              <img src="" width="256" height="320" alt="">
+            </p>
+            <div class="card__top-meta">
+              <p class="card__genre"></p>
+              <p class="card__year"><data value=""></data></p>
+            </div>
+            <p class="card__description"></p>
+            <p class="card__full-description" hidden></p>
+            <div class="card__footer">
+              <p class="card__duration"><data value=""></data></p>
+              <p class="status"></p>
+            </div>
+            <p class="card__actions">
+              <a class="button button--secondary card__details-link" href="details.html">Детальніше про фільм</a>
+              <button class="button button--secondary" type="button" data-action="toggle-description" aria-expanded="false">Показати опис</button>
+              <button class="button button--primary" type="button" data-action="favorite" aria-pressed="false">У вибране</button>
+            </p>
+          </article>
+        </li>
+      </template>
   </main>
 
   <footer class="site-footer">
