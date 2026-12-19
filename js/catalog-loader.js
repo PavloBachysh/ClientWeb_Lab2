@@ -2,8 +2,10 @@ import { updateFavoriteCount } from "./actions.js";
 import { renderCatalog } from "./catalog.js";
 import { applyFilters, calculateStats, countByCategory, } from "./collection.js";
 import { isAbortError } from "./errors.js";
+import { withTimeout } from "./latest-request.js";
 import { formatFilterCategory, formatFoundCount } from "./format.js";
 import { renderStats } from "./stats.js";
+const REQUEST_TIMEOUT_MS = 5000;
 function createMessageItem(text) {
     const item = document.createElement("li");
     item.className = "catalog__empty";
@@ -41,11 +43,11 @@ function showError(view) {
 export async function loadCatalog(service, view, state, signal) {
     showLoading(view);
     try {
-        const found = await service.searchItems(state.query, signal);
+        const found = await service.searchItems(state.query, withTimeout(signal, REQUEST_TIMEOUT_MS));
         showItems(view, state, found);
     }
     catch (error) {
-        if (isAbortError(error) && signal?.aborted === true) {
+        if (isAbortError(error) && signal.aborted) {
             return;
         }
         showError(view);

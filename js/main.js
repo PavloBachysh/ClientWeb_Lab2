@@ -3,6 +3,7 @@ import { debounce } from "./debounce.js";
 import { requireElement } from "./dom.js";
 import { DEFAULT_STATE, readFilterState, readFilterStateFromSearch, writeFilterState, } from "./filters.js";
 import { loadCatalog } from "./catalog-loader.js";
+import { createLatestRequest } from "./latest-request.js";
 import { createMockService } from "./mock-service.js";
 const SEARCH_DELAY_MS = 250;
 let searchRuns = 0;
@@ -14,6 +15,7 @@ const status = requireElement(".catalog__count", HTMLElement);
 const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form);
 const statsList = requireElement(".catalog__stats", HTMLDListElement);
 const service = createMockService();
+const nextSignal = createLatestRequest();
 const view = {
     list,
     template,
@@ -27,7 +29,7 @@ writeFilterState(form, state);
 function updatePage() {
     resetSort.hidden = state.sort === DEFAULT_STATE.sort;
     syncAddress(state);
-    void loadCatalog(service, view, state);
+    void loadCatalog(service, view, state, nextSignal());
 }
 // function updatePage(): void {
 //   const visible = applyFilters(items, state);

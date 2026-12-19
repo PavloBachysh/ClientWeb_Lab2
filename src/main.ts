@@ -9,6 +9,7 @@ import {
 } from "./filters.js";
 import { loadCatalog, type CatalogView } from "./catalog-loader.js";
 import type { FilterState } from "./collection.js";
+import { createLatestRequest } from "./latest-request.js";
 import { createMockService } from "./mock-service.js";
 
 const SEARCH_DELAY_MS = 250;
@@ -23,6 +24,7 @@ const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form
 const statsList = requireElement(".catalog__stats", HTMLDListElement);
 
 const service = createMockService();
+const nextSignal = createLatestRequest();
 const view: CatalogView = {
   list,
   template,
@@ -38,7 +40,7 @@ writeFilterState(form, state);
 function updatePage(): void {
   resetSort.hidden = state.sort === DEFAULT_STATE.sort;
   syncAddress(state);
-  void loadCatalog(service, view, state);
+    void loadCatalog(service, view, state, nextSignal());
 }
 
 // function updatePage(): void {

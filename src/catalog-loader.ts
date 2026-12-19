@@ -7,11 +7,14 @@ import {
   type FilterState,
 } from "./collection.js";
 import { isAbortError } from "./errors.js";
+import { withTimeout } from "./latest-request.js";
 import { formatFilterCategory, formatFoundCount } from "./format.js";
 import type { MenuService } from "./menu-service.js";
 import { renderStats } from "./stats.js";
 import type { ItemType } from "./types/item.js";
 
+
+const REQUEST_TIMEOUT_MS = 5000;
 export interface CatalogView {
   list: HTMLUListElement;
   template: HTMLTemplateElement;
@@ -73,14 +76,17 @@ export async function loadCatalog(
   service: MenuService,
   view: CatalogView,
   state: FilterState,
-  signal?: AbortSignal,
+  signal: AbortSignal,
 ): Promise<void> {
   showLoading(view);
   try {
-    const found = await service.searchItems(state.query, signal);
+    const found = await service.searchItems(
+      state.query,
+      withTimeout(signal, REQUEST_TIMEOUT_MS),
+    );
     showItems(view, state, found);
   } catch (error) {
-    if (isAbortError(error) && signal?.aborted === true) {
+    if (isAbortError(error) && signal.aborted) {
       return;
     }
     showError(view);
