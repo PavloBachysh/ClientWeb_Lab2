@@ -1,5 +1,10 @@
 import { normalize } from "./collection.js";
-import { API_BASE_URL } from "./config.js";
+import {
+  API_BASE_URL,
+  MAX_ATTEMPTS,
+  REQUEST_TIMEOUT_MS,
+  RETRY_BASE_DELAY_MS,
+} from "./config.js";
 import {
   HttpError,
   isAbortError,
@@ -7,6 +12,7 @@ import {
   NotFoundError,
   ParseError,
 } from "./errors.js";
+import { withTimeout } from "./latest-request.js";
 import type { MenuService } from "./menu-service.js";
 import {
   isMenuItem,
@@ -15,6 +21,7 @@ import {
   parseList,
   parseOne,
 } from "./parse.js";
+import { retry } from "./retry.js";
 
 export type FetchFn = typeof fetch;
 
@@ -75,10 +82,32 @@ function parseOrThrow<T>(parse: () => T): T {
   }
 }
 
+export interface HttpServiceOptions {
+  baseDelayMs?: number;
+  timeoutMs?: number;
+  random?: () => number;
+}
+
 export function createHttpService(
   baseUrl: string = API_BASE_URL,
   fetchFn: FetchFn = fetch,
+  options: HttpServiceOptions = {},
 ): MenuService {
+  const baseDelayMs = options.baseDelayMs ?? RETRY_BASE_DELAY_MS;
+  const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
+
+  function fetchText(url: URL, signal?: AbortSignal): Promise<string> {
+    return retry(
+      () => {
+        const attemptSignal = signal === undefined
+          ? AbortSignal.timeout(timeoutMs)
+          : withTimeout(signal, timeoutMs);
+        return requestText(fetchFn, url, attemptSignal);
+      },
+      { attempts: MAX_ATTEMPTS, baseDelayMs, signal, random: options.random },
+    );
+  }
+
   async function getList<T>(
     path: string,
     params: Record<string, string>,
@@ -86,7 +115,7 @@ export function createHttpService(
     signal?: AbortSignal,
   ): Promise<T[]> {
     const url = buildUrl(baseUrl, path, params);
-    const text = await requestText(fetchFn, url, signal);
+    const text = await fetchText(url, signal);
     return parseOrThrow(() => parseList(text, isElement));
   }
 
@@ -98,7 +127,7 @@ export function createHttpService(
       const url = buildUrl(baseUrl, `titles/${encodeURIComponent(id)}`);
       let text: string;
       try {
-        text = await requestText(fetchFn, url, signal);
+        text = await fetchText(url, signal);
       } catch (error) {
         if (error instanceof HttpError && error.status === 404) {
           throw new NotFoundError(id);

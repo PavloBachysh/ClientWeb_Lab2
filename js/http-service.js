@@ -1,7 +1,9 @@
 import { normalize } from "./collection.js";
-import { API_BASE_URL } from "./config.js";
+import { API_BASE_URL, MAX_ATTEMPTS, REQUEST_TIMEOUT_MS, RETRY_BASE_DELAY_MS, } from "./config.js";
 import { HttpError, isAbortError, NetworkError, NotFoundError, ParseError, } from "./errors.js";
+import { withTimeout } from "./latest-request.js";
 import { isMenuItem, isReview, isSeason, parseList, parseOne, } from "./parse.js";
+import { retry } from "./retry.js";
 export function buildUrl(baseUrl, path, params = {}) {
     const url = new URL(path, baseUrl);
     for (const [name, value] of Object.entries(params)) {
@@ -49,10 +51,20 @@ function parseOrThrow(parse) {
         throw new ParseError({ cause: error });
     }
 }
-export function createHttpService(baseUrl = API_BASE_URL, fetchFn = fetch) {
+export function createHttpService(baseUrl = API_BASE_URL, fetchFn = fetch, options = {}) {
+    const baseDelayMs = options.baseDelayMs ?? RETRY_BASE_DELAY_MS;
+    const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
+    function fetchText(url, signal) {
+        return retry(() => {
+            const attemptSignal = signal === undefined
+                ? AbortSignal.timeout(timeoutMs)
+                : withTimeout(signal, timeoutMs);
+            return requestText(fetchFn, url, attemptSignal);
+        }, { attempts: MAX_ATTEMPTS, baseDelayMs, signal, random: options.random });
+    }
     async function getList(path, params, isElement, signal) {
         const url = buildUrl(baseUrl, path, params);
-        const text = await requestText(fetchFn, url, signal);
+        const text = await fetchText(url, signal);
         return parseOrThrow(() => parseList(text, isElement));
     }
     return {
@@ -63,7 +75,7 @@ export function createHttpService(baseUrl = API_BASE_URL, fetchFn = fetch) {
             const url = buildUrl(baseUrl, `titles/${encodeURIComponent(id)}`);
             let text;
             try {
-                text = await requestText(fetchFn, url, signal);
+                text = await fetchText(url, signal);
             }
             catch (error) {
                 if (error instanceof HttpError && error.status === 404) {
