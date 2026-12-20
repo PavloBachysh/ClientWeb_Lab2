@@ -1,11 +1,11 @@
 import { updateFavoriteCount } from "./actions.js";
 import { renderCatalog } from "./catalog.js";
 import { applyFilters, calculateStats, countByCategory, } from "./collection.js";
+import { REQUEST_TIMEOUT_MS } from "./config.js";
 import { isAbortError } from "./errors.js";
 import { withTimeout } from "./latest-request.js";
 import { formatFilterCategory, formatFoundCount } from "./format.js";
 import { renderStats } from "./stats.js";
-const REQUEST_TIMEOUT_MS = 5000;
 function createMessageItem(text) {
     const item = document.createElement("li");
     item.className = "catalog__empty";

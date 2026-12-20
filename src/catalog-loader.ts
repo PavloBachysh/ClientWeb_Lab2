@@ -6,6 +6,7 @@ import {
   countByCategory,
   type FilterState,
 } from "./collection.js";
+import { REQUEST_TIMEOUT_MS } from "./config.js";
 import { isAbortError } from "./errors.js";
 import { withTimeout } from "./latest-request.js";
 import { formatFilterCategory, formatFoundCount } from "./format.js";
@@ -14,7 +15,7 @@ import { renderStats } from "./stats.js";
 import type { ItemType } from "./types/item.js";
 
 
-const REQUEST_TIMEOUT_MS = 5000;
+
 export interface CatalogView {
   list: HTMLUListElement;
   template: HTMLTemplateElement;

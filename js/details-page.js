@@ -3,7 +3,7 @@ import { loadDetails } from "./details-loader.js";
 import { requireElement } from "./dom.js";
 import { NotFoundError } from "./errors.js";
 import { createMockService, readMockOptions } from "./mock-service.js";
-const REQUEST_TIMEOUT_MS = 5000;
+import { REQUEST_TIMEOUT_MS } from "./config.js";
 const startedAt = performance.now();
 const container = requireElement("#film article.item", HTMLElement);
 const crumb = requireElement(".breadcrumbs__list li:last-child [aria-current='page']", HTMLElement);

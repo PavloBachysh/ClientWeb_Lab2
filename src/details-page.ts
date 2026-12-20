@@ -3,8 +3,8 @@ import { loadDetails } from "./details-loader.js";
 import { requireElement } from "./dom.js";
 import { NotFoundError } from "./errors.js";
 import { createMockService, readMockOptions } from "./mock-service.js";
+import { REQUEST_TIMEOUT_MS } from "./config.js";
 
-const REQUEST_TIMEOUT_MS = 5000;
 const startedAt = performance.now();
 
 const container = requireElement("#film article.item", HTMLElement);
