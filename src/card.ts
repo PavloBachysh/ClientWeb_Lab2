@@ -3,6 +3,7 @@ import {
   buildDetailsUrl,
   formatCategory,
   formatDuration,
+  formatItemRuntime,
   formatWatched,
 } from "./format.js";
 import type { ItemType } from "./types/item.js";
@@ -61,10 +62,10 @@ export function createCard(
   );
   if (item.type === "film") {
     durationData.value = String(item.duration);
-    durationData.textContent = formatDuration(item.duration);
   } else {
-    durationData.remove();
+    durationData.value = String(item.seasons.length);
   }
+    durationData.textContent = formatItemRuntime(item);
 
   const status = requireElement(".status", HTMLElement, card);
   status.classList.add(item.watched ? "status--watched" : "status--unwatched");
