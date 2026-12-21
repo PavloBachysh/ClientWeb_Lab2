@@ -6,11 +6,15 @@ import { parseOptionalNumber } from "./form-values.js";
 import { isCategory, isSortKey } from "./guards.js";
 import { createMockService, readMockOptions } from "./mock-service.js";
 import { delay } from "./delay.js";
-import { NotFoundError, ServiceError } from "./errors.js";
+import { HttpError, NetworkError, NotFoundError, ParseError, ServiceError, } from "./errors.js";
 import { loadDetails } from "./details-loader.js";
 import { createLatestRequest } from "./latest-request.js";
 import { isMenuItem, parseList } from "./parse.js";
 import { items } from "./data.js";
+import { readDataSource } from "./config.js";
+import { buildSearchParams, buildUrl, createHttpService, } from "./http-service.js";
+import { describeError, toListState } from "./load-state.js";
+import { backoffDelay, isRetryable } from "./retry.js";
 let totalChecks = 0;
 let failedChecks = 0;
 function check(condition, message) {
@@ -282,4 +286,62 @@ await checkLatestRequest();
 checkOptions();
 await checkTiming();
 console.log("Асинхронні перевірки завершено");
+// ЛР14
+function jsonResponse(body, status = 200) {
+    return new Response(JSON.stringify(body), { status });
+}
+function fakeFetch(responses) {
+    let count = 0;
+    const fetchFn = async () => {
+        const next = responses[Math.min(count, responses.length - 1)];
+        count += 1;
+        if (next === undefined) {
+            throw new Error("Немає підготовленої відповіді");
+        }
+        return next();
+    };
+    return { fetchFn, calls: () => count };
+}
+const fastRetry = { baseDelayMs: 1, random: () => 0 };
+const BASE = "http://localhost:3000/";
+async function checkHttpService() {
+    const list = fakeFetch([() => jsonResponse(items)]);
+    const loaded = await createHttpService(BASE, list.fetchFn, fastRetry).getItems();
+    console.assert(loaded.length === items.length, "http: список позицій");
+    const notFound = fakeFetch([() => jsonResponse({ error: "Not Found" }, 404)]);
+    const missing = await captureError(createHttpService(BASE, notFound.fetchFn, fastRetry).getItem("x9"));
+    console.assert(missing instanceof NotFoundError && missing.id === "x9", "http: 404 дає NotFoundError з id");
+    console.assert(notFound.calls() === 1, "http: для 404 один виклик");
+    const offline = createHttpService(BASE, () => Promise.reject(new TypeError("fetch failed")), { ...fastRetry });
+    const networkError = await captureError(offline.getItems());
+    console.assert(networkError instanceof NetworkError && networkError.cause instanceof TypeError, "http: NetworkError з TypeError у cause");
+    const notJson = fakeFetch([() => new Response("<html>", { status: 200 })]);
+    const parseError = await captureError(createHttpService(BASE, notJson.fetchFn, fastRetry).getItems());
+    console.assert(parseError instanceof ParseError, "http: ParseError для не-JSON");
+    const broken = fakeFetch([() => jsonResponse({ error: "boom" }, 500)]);
+    const httpError = await captureError(createHttpService(BASE, broken.fetchFn, fastRetry).getItems());
+    console.assert(httpError instanceof HttpError && httpError.status === 500, "http: HttpError зі статусом 500");
+    console.assert(broken.calls() === 3, "http: три виклики для постійної 500");
+    const flaky = fakeFetch([() => jsonResponse({}, 503), () => jsonResponse(items)]);
+    const recovered = await createHttpService(BASE, flaky.fetchFn, fastRetry).getItems();
+    console.assert(recovered.length === items.length && flaky.calls() === 2, "http: повтор після 503 дає два виклики");
+}
+function checkPureFunctions() {
+    console.assert(backoffDelay(1, 500, () => 0) === 250, "backoffDelay: мінімум");
+    console.assert(backoffDelay(1, 500, () => 1) === 500, "backoffDelay: максимум");
+    console.assert(isRetryable(new HttpError(429, "/titles")) && !isRetryable(new HttpError(400, "/titles")), "isRetryable: 429 повторюється, 400 ні");
+    console.assert(buildUrl(BASE, `titles/${encodeURIComponent("a b")}`).pathname === "/titles/a%20b", "buildUrl: пробіл в ідентифікаторі");
+    console.assert(Object.keys(buildSearchParams("")).length === 0
+        && Object.keys(buildSearchParams("   ")).length === 0, "buildSearchParams: порожній рядок і пробіли");
+    console.assert((buildSearchParams("ТЕНЕТ")["_where"] ?? "").includes('"contains":"тенет"'), "buildSearchParams: нижній регістр");
+    console.assert(toListState([]).status === "empty", "toListState: порожній масив");
+    console.assert(!describeError(new NotFoundError("x")).canRetry
+        && describeError(new NetworkError()).canRetry, "describeError: NotFoundError без повтору, NetworkError з повтором");
+    console.assert(readDataSource(new URL("http://localhost:5500/")) === "api"
+        && readDataSource(new URL("https://pavlobachysh.github.io/ClientWeb_Lab2/")) === "mock"
+        && readDataSource(new URL("https://pavlobachysh.github.io/?source=api")) === "api", "readDataSource: localhost, GitHub Pages, параметр source");
+}
+await checkHttpService();
+checkPureFunctions();
+console.log("Перевірки REST-клієнта завершено");
 //# sourceMappingURL=checks.js.map
