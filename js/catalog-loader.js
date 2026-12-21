@@ -1,57 +1,26 @@
 import { updateFavoriteCount } from "./actions.js";
-import { renderCatalog } from "./catalog.js";
+import { renderCatalogState } from "./catalog-view.js";
 import { applyFilters, calculateStats, countByCategory, } from "./collection.js";
 import { REQUEST_TIMEOUT_MS } from "./config.js";
 import { isAbortError } from "./errors.js";
 import { withTimeout } from "./latest-request.js";
-import { formatFilterCategory, formatFoundCount } from "./format.js";
+import { describeError, toListState } from "./load-state.js";
 import { renderStats } from "./stats.js";
-function createMessageItem(text) {
-    const item = document.createElement("li");
-    item.className = "catalog__empty";
-    const message = document.createElement("p");
-    message.textContent = text;
-    item.append(message);
-    return item;
-}
-function showLoading(view) {
-    view.status.textContent = "Завантаження…";
-    view.list.setAttribute("aria-busy", "true");
-    if (view.list.children.length === 0) {
-        view.list.replaceChildren(createMessageItem("Завантаження…"));
-    }
-}
-function showItems(view, state, found) {
-    const visible = applyFilters(found, state);
-    renderCatalog(view.list, visible, view.template, document.baseURI, {
-        query: state.query,
-        category: state.category,
-        categoryLabel: formatFilterCategory(state.category),
-        catalogEmpty: state.query.trim() === "" && state.category === "all",
-        formId: view.formId,
-    });
-    view.list.removeAttribute("aria-busy");
-    view.status.textContent = formatFoundCount(visible.length);
-    updateFavoriteCount(view.counter, view.list);
-    renderStats(view.statsList, calculateStats(visible), countByCategory(visible));
-}
-function showError(view) {
-    view.list.replaceChildren(createMessageItem("Не вдалося завантажити каталог. Спробуйте пізніше."));
-    view.list.removeAttribute("aria-busy");
-    view.status.textContent = "Помилка завантаження каталогу";
-}
-export async function loadCatalog(service, view, state, signal) {
-    showLoading(view);
+export async function loadCatalog(service, view, filter, signal) {
+    renderCatalogState(view, { status: "loading" }, filter);
     try {
-        const found = await service.searchItems(state.query, withTimeout(signal, REQUEST_TIMEOUT_MS));
-        showItems(view, state, found);
+        const found = await service.searchItems(filter.query, withTimeout(signal, REQUEST_TIMEOUT_MS));
+        const visible = applyFilters(found, filter);
+        renderCatalogState(view, toListState(visible), filter);
+        updateFavoriteCount(view.counter, view.list);
+        renderStats(view.statsList, calculateStats(visible), countByCategory(visible));
     }
     catch (error) {
         if (isAbortError(error) && signal.aborted) {
             return;
         }
-        showError(view);
         console.error(error);
+        renderCatalogState(view, { status: "error", ...describeError(error) }, filter);
     }
 }
 //# sourceMappingURL=catalog-loader.js.map

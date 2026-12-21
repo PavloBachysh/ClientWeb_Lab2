@@ -1,4 +1,7 @@
 import { handleCatalogClick, updateFavoriteCount } from "./actions.js";
+import { loadCatalog } from "./catalog-loader.js";
+import type { CatalogView } from "./catalog-view.js";
+import type { FilterState } from "./collection.js";
 import { debounce } from "./debounce.js";
 import { requireElement } from "./dom.js";
 import {
@@ -7,8 +10,6 @@ import {
   readFilterStateFromSearch,
   writeFilterState,
 } from "./filters.js";
-import { loadCatalog, type CatalogView } from "./catalog-loader.js";
-import type { FilterState } from "./collection.js";
 import { createLatestRequest } from "./latest-request.js";
 import { createMockService, readMockOptions } from "./mock-service.js";
 
@@ -31,6 +32,12 @@ const view: CatalogView = {
   status,
   statsList,
   counter,
+  empty: requireElement("#catalog-empty", HTMLElement),
+  emptyMessage: requireElement("#catalog-empty-message", HTMLElement),
+  emptyReset: requireElement("#catalog-empty-reset", HTMLButtonElement),
+  error: requireElement("#catalog-error", HTMLElement),
+  errorMessage: requireElement("#catalog-error-message", HTMLElement),
+  retry: requireElement("#catalog-retry", HTMLButtonElement),
   formId: form.id,
 };
 let state: FilterState = readFilterStateFromSearch(window.location.search);
@@ -102,6 +109,10 @@ resetSort.addEventListener("click", () => {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   state = readFilterState(new FormData(form));
+  updatePage();
+});
+
+view.retry.addEventListener("click", () => {
   updatePage();
 });
 

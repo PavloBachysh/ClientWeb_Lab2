@@ -108,8 +108,17 @@
 
 <p class="catalog__count visually-hidden" role="status"></p>
 
-      <ul class="catalog__list"></ul>
+      <div id="catalog-error" class="catalog__state" role="alert" hidden>
+        <p id="catalog-error-message"></p>
+        <button class="button button--secondary" id="catalog-retry" type="button">Спробувати ще раз</button>
+      </div>
 
+      <div id="catalog-empty" class="catalog__state" hidden>
+        <p id="catalog-empty-message"></p>
+        <button class="button button--secondary" id="catalog-empty-reset" type="reset" form="catalog-filters">Скинути фільтри</button>
+      </div>
+
+      <ul class="catalog__list"></ul>
       <template id="card-template">
         <li class="catalog__item">
           <article class="card">

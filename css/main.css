@@ -676,6 +676,75 @@
     text-align: center;
   }
 
+    .catalog__state {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: center;
+    margin: 0;
+    padding: var(--space-l);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  .catalog__state[hidden] {
+    display: none;
+  }
+
+  .card--skeleton {
+    pointer-events: none;
+  }
+
+  .card--skeleton:hover {
+    transform: none;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card--skeleton .card__media {
+    aspect-ratio: 4 / 5;
+    background: var(--color-border);
+  }
+
+  .card--skeleton .card__media::after {
+    content: none;
+  }
+
+  .skeleton {
+    display: block;
+    border-radius: var(--radius-s);
+    background: var(--color-border);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .skeleton--title {
+    inline-size: 70%;
+    block-size: 1.2rem;
+  }
+
+  .skeleton--text {
+    inline-size: 100%;
+    block-size: 0.8rem;
+  }
+
+  .skeleton--price {
+    inline-size: 40%;
+    block-size: 1rem;
+  }
+
+  @keyframes skeleton-pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+
   /* Картка фільму або серіалу. */
   .card {
     position: relative;
