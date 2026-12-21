@@ -4,6 +4,7 @@ import { requireElement } from "./dom.js";
 import { NotFoundError } from "./errors.js";
 import { createMockService, readMockOptions } from "./mock-service.js";
 import { REQUEST_TIMEOUT_MS } from "./config.js";
+import { describeError } from "./load-state.js";
 
 const startedAt = performance.now();
 
@@ -18,7 +19,9 @@ const template = requireElement("#card-template", HTMLTemplateElement);
 const service = createMockService(readMockOptions(window.location.search));
 
 function show(state: DetailsState): void {
-  renderDetails(container, crumb, review, state, template);
+  renderDetails(container, crumb, review, state, template, () => {
+    void showDetails();
+  });
 }
 
 async function showDetails(): Promise<void> {
@@ -29,6 +32,7 @@ async function showDetails(): Promise<void> {
   }
   status.textContent = "Завантаження…";
   container.setAttribute("aria-busy", "true");
+  container.replaceChildren();
   review.hidden = true;
   try {
     const data = await loadDetails(
@@ -42,7 +46,7 @@ async function showDetails(): Promise<void> {
       show({ status: "not-found" });
     } else {
       console.error(error);
-      show({ status: "error" });
+      show({ status: "error", ...describeError(error) });
     }
   } finally {
     status.textContent = "";

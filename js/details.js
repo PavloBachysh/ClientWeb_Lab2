@@ -8,7 +8,7 @@ export function readItemId(search) {
     const id = value.trim();
     return id === "" ? null : id;
 }
-export function renderDetails(article, crumb, review, state, template) {
+export function renderDetails(article, crumb, review, state, template, onRetry) {
     const item = state.status === "found" ? state.data.item : null;
     const found = item !== null;
     if (review !== null) {
@@ -28,36 +28,46 @@ export function renderDetails(article, crumb, review, state, template) {
     if (crumb !== null) {
         crumb.textContent = item !== null ? item.title : "Фільм не знайдено";
     }
-    article.replaceChildren(...createSections(state, template));
+    article.replaceChildren(...createSections(state, template, onRetry));
 }
-function createSections(state, template) {
+function createSections(state, template, onRetry) {
     switch (state.status) {
         case "found":
             return createItemSections(state.data, template);
         case "not-found":
             return createNotFoundSections();
         case "error":
-            return createErrorSections();
+            return createErrorSections(state.message, state.canRetry, onRetry);
         default: {
             const unreachable = state;
             throw new Error(`Невідомий стан ${String(unreachable)}`);
         }
     }
 }
-function createErrorSections() {
+function createErrorSections(messageText, canRetry, onRetry) {
     const heading = document.createElement("h1");
     heading.id = "item-title";
     heading.textContent = "Не вдалося завантажити сторінку";
+    const alert = document.createElement("div");
+    alert.setAttribute("role", "alert");
     const message = document.createElement("p");
-    message.textContent =
-        "Сервіс тимчасово недоступний. Спробуйте оновити сторінку пізніше.";
-    const backParagraph = document.createElement("p");
+    message.textContent = messageText;
+    alert.append(message);
+    const actions = document.createElement("p");
+    if (canRetry) {
+        const retryButton = document.createElement("button");
+        retryButton.className = "button button--secondary";
+        retryButton.type = "button";
+        retryButton.textContent = "Спробувати ще раз";
+        retryButton.addEventListener("click", onRetry);
+        actions.append(retryButton, " ");
+    }
     const backLink = document.createElement("a");
     backLink.className = "button button--secondary";
     backLink.href = "index.html";
     backLink.textContent = "До каталогу фільмів";
-    backParagraph.append(backLink);
-    return [heading, message, backParagraph];
+    actions.append(backLink);
+    return [heading, alert, actions];
 }
 function createNotFoundSections() {
     const heading = document.createElement("h1");

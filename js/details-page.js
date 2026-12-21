@@ -4,6 +4,7 @@ import { requireElement } from "./dom.js";
 import { NotFoundError } from "./errors.js";
 import { createMockService, readMockOptions } from "./mock-service.js";
 import { REQUEST_TIMEOUT_MS } from "./config.js";
+import { describeError } from "./load-state.js";
 const startedAt = performance.now();
 const container = requireElement("#film article.item", HTMLElement);
 const crumb = requireElement(".breadcrumbs__list li:last-child [aria-current='page']", HTMLElement);
@@ -12,7 +13,9 @@ const status = requireElement("#details-status", HTMLElement);
 const template = requireElement("#card-template", HTMLTemplateElement);
 const service = createMockService(readMockOptions(window.location.search));
 function show(state) {
-    renderDetails(container, crumb, review, state, template);
+    renderDetails(container, crumb, review, state, template, () => {
+        void showDetails();
+    });
 }
 async function showDetails() {
     const id = readItemId(window.location.search);
@@ -22,6 +25,7 @@ async function showDetails() {
     }
     status.textContent = "Завантаження…";
     container.setAttribute("aria-busy", "true");
+    container.replaceChildren();
     review.hidden = true;
     try {
         const data = await loadDetails(service, id, AbortSignal.timeout(REQUEST_TIMEOUT_MS));
@@ -33,7 +37,7 @@ async function showDetails() {
         }
         else {
             console.error(error);
-            show({ status: "error" });
+            show({ status: "error", ...describeError(error) });
         }
     }
     finally {
