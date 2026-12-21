@@ -6,9 +6,7 @@ import {
   countByCategory,
   type FilterState,
 } from "./collection.js";
-import { REQUEST_TIMEOUT_MS } from "./config.js";
 import { isAbortError } from "./errors.js";
-import { withTimeout } from "./latest-request.js";
 import { describeError, toListState } from "./load-state.js";
 import type { MenuService } from "./menu-service.js";
 import { renderStats } from "./stats.js";
@@ -21,10 +19,7 @@ export async function loadCatalog(
 ): Promise<void> {
   renderCatalogState(view, { status: "loading" }, filter);
   try {
-    const found = await service.searchItems(
-      filter.query,
-      withTimeout(signal, REQUEST_TIMEOUT_MS),
-    );
+    const found = await service.searchItems(filter.query, signal);
     const visible = applyFilters(found, filter);
     renderCatalogState(view, toListState(visible), filter);
     updateFavoriteCount(view.counter, view.list);

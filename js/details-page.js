@@ -2,8 +2,9 @@ import { readItemId, renderDetails } from "./details.js";
 import { loadDetails } from "./details-loader.js";
 import { requireElement } from "./dom.js";
 import { NotFoundError } from "./errors.js";
-import { createMockService, readMockOptions } from "./mock-service.js";
-import { REQUEST_TIMEOUT_MS } from "./config.js";
+import { readDataSource } from "./config.js";
+import { createService } from "./create-service.js";
+import { readMockOptions } from "./mock-service.js";
 import { describeError } from "./load-state.js";
 const startedAt = performance.now();
 const container = requireElement("#film article.item", HTMLElement);
@@ -11,7 +12,7 @@ const crumb = requireElement(".breadcrumbs__list li:last-child [aria-current='pa
 const review = requireElement("#item-review", HTMLElement);
 const status = requireElement("#details-status", HTMLElement);
 const template = requireElement("#card-template", HTMLTemplateElement);
-const service = createMockService(readMockOptions(window.location.search));
+const service = createService(readDataSource(new URL(window.location.href)), readMockOptions(window.location.search));
 function show(state) {
     renderDetails(container, crumb, review, state, template, () => {
         void showDetails();
@@ -28,7 +29,7 @@ async function showDetails() {
     container.replaceChildren();
     review.hidden = true;
     try {
-        const data = await loadDetails(service, id, AbortSignal.timeout(REQUEST_TIMEOUT_MS));
+        const data = await loadDetails(service, id);
         show({ status: "found", data });
     }
     catch (error) {
