@@ -93,5 +93,21 @@ export function createMockService(
       const body = found?.type === "series" ? found.seasons : [];
       return parseList(await respond(body, options, signal), isSeason);
     },
+    getPage() {
+      return Promise.reject(new Error("Не реалізовано"));
+    },
+    createItem() {
+      return Promise.reject(new Error("Не реалізовано"));
+    },
+    updateItem() {
+      return Promise.reject(new Error("Не реалізовано"));
+    },
+    deleteItem() {
+      return Promise.reject(new Error("Не реалізовано"));
+    },
   };
+
+  
+
+
 }

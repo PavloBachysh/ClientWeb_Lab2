@@ -43,6 +43,12 @@ export function compareByDateAsc(a, b) {
 export function compareByDateDesc(a, b) {
     return b.addedAt.localeCompare(a.addedAt);
 }
+export function compareByRatingAsc(a, b) {
+    return a.rating - b.rating;
+}
+export function compareByRatingDesc(a, b) {
+    return b.rating - a.rating;
+}
 const COMPARATORS = {
     "name-asc": compareByTitle,
     "duration-asc": compareByDurationAsc,
@@ -51,6 +57,8 @@ const COMPARATORS = {
     "year-desc": compareByYearDesc,
     "added-asc": compareByDateAsc,
     "added-desc": compareByDateDesc,
+    "rating-asc": compareByRatingAsc,
+    "rating-desc": compareByRatingDesc,
 };
 export function getComparator(sortKey) {
     return COMPARATORS[sortKey] ?? compareByTitle;

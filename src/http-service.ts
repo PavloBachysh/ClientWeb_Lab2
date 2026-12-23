@@ -152,5 +152,17 @@ export function createHttpService(
     getSeasons(itemId, signal) {
       return getList("seasons", { titleId: itemId }, isSeason, signal);
     },
+    getPage() {
+      return Promise.reject(new Error("Не реалізовано"));
+    },
+    createItem() {
+      return Promise.reject(new Error("Не реалізовано"));
+    },
+    updateItem() {
+      return Promise.reject(new Error("Не реалізовано"));
+    },
+    deleteItem() {
+      return Promise.reject(new Error("Не реалізовано"));
+    },
   };
 }

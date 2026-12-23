@@ -101,6 +101,18 @@ export function createHttpService(baseUrl = API_BASE_URL, fetchFn = fetch, optio
         getSeasons(itemId, signal) {
             return getList("seasons", { titleId: itemId }, isSeason, signal);
         },
+        getPage() {
+            return Promise.reject(new Error("Не реалізовано"));
+        },
+        createItem() {
+            return Promise.reject(new Error("Не реалізовано"));
+        },
+        updateItem() {
+            return Promise.reject(new Error("Не реалізовано"));
+        },
+        deleteItem() {
+            return Promise.reject(new Error("Не реалізовано"));
+        },
     };
 }
 //# sourceMappingURL=http-service.js.map

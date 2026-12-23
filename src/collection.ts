@@ -83,6 +83,14 @@ export function compareByDateDesc(a: ItemType, b: ItemType): number {
   return b.addedAt.localeCompare(a.addedAt);
 }
 
+export function compareByRatingAsc(a: ItemType, b: ItemType): number {
+  return a.rating - b.rating;
+}
+
+export function compareByRatingDesc(a: ItemType, b: ItemType): number {
+  return b.rating - a.rating;
+}
+
 const COMPARATORS: Readonly<Record<string, ItemComparator>> = {
   "name-asc": compareByTitle,
   "duration-asc": compareByDurationAsc,
@@ -91,6 +99,8 @@ const COMPARATORS: Readonly<Record<string, ItemComparator>> = {
   "year-desc": compareByYearDesc,
   "added-asc": compareByDateAsc,
   "added-desc": compareByDateDesc,
+  "rating-asc": compareByRatingAsc,
+  "rating-desc": compareByRatingDesc,
 } as const;
 
 export function getComparator(sortKey: string): ItemComparator {
