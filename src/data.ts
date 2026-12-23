@@ -1,6 +1,8 @@
-import type { ItemType } from "./types/item.js";
+import { averageRating } from "./rating.js";
+import { reviews } from "./reviews-data.js";
+import type { Film, ItemType, Series } from "./types/item.js";
 
-export const items: readonly ItemType[] = [
+const catalog: readonly (Omit<Film, "rating"> | Omit<Series, "rating">)[] = [
   {
     id: "m1",
     code: "DAND-94",
@@ -216,6 +218,11 @@ export const items: readonly ItemType[] = [
   }
   
 ];
+
+export const items: readonly ItemType[] = catalog.map((item) => ({
+  ...item,
+  rating: averageRating(reviews, item.id),
+}));
 
 export type LookupResult =
   | { status: "found"; item: ItemType }

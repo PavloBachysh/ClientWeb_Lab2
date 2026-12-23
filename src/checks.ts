@@ -59,6 +59,7 @@ const sampleItems: readonly ItemType[] = [
     code: "INT-14",
     watched: true,
     fullDescription: null,
+    rating: 0,
     duration: 169,
   },
   {
@@ -74,6 +75,7 @@ const sampleItems: readonly ItemType[] = [
     code: "MAT-99",
     watched: true,
     fullDescription: null,
+    rating: 0,
     duration: 136,
   },
 ] as const;

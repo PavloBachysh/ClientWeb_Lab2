@@ -7,6 +7,7 @@ export interface ItemFormContext {
   image?: string | null;
   imageAlt?: string | null;
   fullDescription?: string | null;
+  rating?: number;
   seasons?: readonly Season[];
 }
 
@@ -61,6 +62,7 @@ export function formDataToItem(
     code: normalizeText(readText(formData, "code")),
     watched: formData.has("watched"),
     fullDescription: context.fullDescription ?? null,
+    rating: context.rating ?? 0,
   };
 
   if (type === "series") {

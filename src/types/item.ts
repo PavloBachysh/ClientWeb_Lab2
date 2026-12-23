@@ -25,6 +25,7 @@ export interface Item {
   code: string;
   watched: boolean;
   fullDescription: string | null;
+  rating: number;
 }
 
 export interface Film extends Item {

@@ -89,6 +89,7 @@ if (item === null) {
           image: currentItem.image,
           imageAlt: currentItem.imageAlt,
           fullDescription: currentItem.fullDescription,
+          rating: currentItem.rating,
           seasons: currentItem.type === "series" ? currentItem.seasons : [],
         });
     if (!result.ok) {

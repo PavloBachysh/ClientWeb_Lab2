@@ -27,6 +27,7 @@ export function isMenuItem(value: unknown): value is ItemType {
     && typeof value.plot === "string"
     && typeof value.code === "string"
     && typeof value.watched === "boolean"
+    && typeof value.rating === "number"
     && (typeof value.fullDescription === "string" || value.fullDescription === null)
     && typeof category === "string"
     && isCategory(category)
