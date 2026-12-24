@@ -1,4 +1,5 @@
 import { isCategory, isItemKindValue } from "./guards.js";
+import type { Page } from "./types/catalog-query.js";
 import type { ItemType, Season } from "./types/item.js";
 import type { Review } from "./types/review.js";
 
@@ -75,4 +76,34 @@ export function parseOne<T>(
 ): T | null {
   const data: unknown = JSON.parse(json);
   return isElement(data) ? data : null;
+}
+
+interface PageResponse {
+  first: number;
+  prev: number | null;
+  pages: number;
+  items: number;
+  data: readonly unknown[];
+}
+
+export function isPageResponse(value: unknown): value is PageResponse {
+  return isRecord(value)
+    && typeof value.first === "number"
+    && (value.prev === null || typeof value.prev === "number")
+    && typeof value.pages === "number"
+    && typeof value.items === "number"
+    && Array.isArray(value.data);
+}
+
+export function parsePageResponse(text: string): Page<ItemType> | null {
+  const response: unknown = JSON.parse(text);
+  if (!isPageResponse(response)) {
+    return null;
+  }
+  return {
+    data: response.data.filter(isMenuItem),
+    page: response.prev === null ? response.first : response.prev + 1,
+    pages: response.pages,
+    total: response.items,
+  };
 }

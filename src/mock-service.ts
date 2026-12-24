@@ -1,12 +1,21 @@
-import { matchesQuery } from "./collection.js";
+import { applyFilters, matchesQuery } from "./collection.js";
 import { items } from "./data.js";
 import { delay } from "./delay.js";
 import { NotFoundError, ParseError, ServiceError } from "./errors.js";
 import type { MenuService } from "./menu-service.js";
-import { isMenuItem, isReview, isSeason, parseList, parseOne } from "./parse.js";
+import { 
+  isMenuItem, 
+  isReview, 
+  isSeason, 
+  parseList, 
+  parseOne, 
+  parsePageResponse, 
+} from "./parse.js";
 import { reviews } from "./reviews-data.js";
 import type { ItemType } from "./types/item.js";
 import type { Review } from "./types/review.js";
+import { paginate } from "./paginate.js";
+import { PER_PAGE } from "./types/catalog-query.js";
 
 export interface MockOptions {
   minDelayMs: number;
@@ -100,8 +109,23 @@ export function createMockService(
       const body = found?.type === "series" ? found.seasons : [];
       return parseList(await respond(body, options, signal), isSeason);
     },
-    getPage() {
-      return Promise.reject(new Error("Не реалізовано"));
+    async getPage(query, signal) {
+      const ofType = catalog.filter(
+        (item) => query.type === "all" || item.type === query.type,
+      );
+      const page = paginate(applyFilters(ofType, query), query.page, PER_PAGE);
+      const body = {
+        first: 1,
+        prev: page.page > 1 ? page.page - 1 : null,
+        pages: page.pages,
+        items: page.total,
+        data: page.data,
+      };
+      const parsed = parsePageResponse(await respond(body, options, signal));
+      if (parsed === null) {
+        throw new ParseError();
+      }
+      return parsed;
     },
     async createItem(item, signal) {
       const created = { ...item, id: createId() };
@@ -137,7 +161,7 @@ export function createMockService(
   };
 
 
-  
+
 }
 
   

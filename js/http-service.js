@@ -1,8 +1,10 @@
+import { buildCatalogParams } from "./catalog-query.js";
 import { normalize } from "./collection.js";
 import { API_BASE_URL, MAX_ATTEMPTS, REQUEST_TIMEOUT_MS, RETRY_BASE_DELAY_MS, } from "./config.js";
 import { HttpError, isAbortError, NetworkError, NotFoundError, ParseError, } from "./errors.js";
 import { withTimeout } from "./latest-request.js";
-import { isMenuItem, isReview, isSeason, parseList, parseOne, } from "./parse.js";
+import { PER_PAGE } from "./types/catalog-query.js";
+import { isMenuItem, isReview, isSeason, parseList, parseOne, parsePageResponse, } from "./parse.js";
 import { retry } from "./retry.js";
 export function buildUrl(baseUrl, path, params = {}) {
     const url = new URL(path, baseUrl);
@@ -121,8 +123,14 @@ export function createHttpService(baseUrl = API_BASE_URL, fetchFn = fetch, optio
         getSeasons(itemId, signal) {
             return getList("seasons", { titleId: itemId }, isSeason, signal);
         },
-        getPage() {
-            return Promise.reject(new Error("Не реалізовано"));
+        async getPage(query, signal) {
+            const url = buildUrl(baseUrl, "titles", buildCatalogParams(query, PER_PAGE));
+            const text = await fetchText(url, signal);
+            const page = parseOrThrow(() => parsePageResponse(text));
+            if (page === null) {
+                throw new ParseError();
+            }
+            return page;
         },
         async createItem(item, signal) {
             const text = await send("POST", buildUrl(baseUrl, "titles"), item, signal);
