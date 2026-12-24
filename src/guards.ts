@@ -1,5 +1,12 @@
 import { CATEGORIES, type Category } from "./types/item.js";
-import { CATEGORY_FILTERS, SORT_KEYS, type CategoryFilter, type SortKey } from "./types/filter-state.js";
+import {
+  CATEGORY_FILTERS,
+  SORT_KEYS,
+  TYPE_FILTERS,
+  type CategoryFilter,
+  type SortKey,
+  type TypeFilter,
+} from "./types/filter-state.js";
 
 export const ITEM_TYPES = ["film", "series"] as const;
 export type ItemKindValue = (typeof ITEM_TYPES)[number];
@@ -18,4 +25,9 @@ export function isSortKey(value: string): value is SortKey {
 
 export function isItemKindValue(value: string): value is ItemKindValue {
   return ITEM_TYPES.some((kind) => kind === value);
+}
+
+
+export function isTypeFilter(value: string): value is TypeFilter {
+  return TYPE_FILTERS.some((type) => type === value);
 }

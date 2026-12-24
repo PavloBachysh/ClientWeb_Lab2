@@ -1,30 +1,27 @@
-import { handleCatalogClick, updateFavoriteCount } from "./actions.js";
+import { handleCatalogClick } from "./actions.js";
 import { loadCatalog } from "./catalog-loader.js";
+import { buildAddress, readCatalogQuery } from "./catalog-query.js";
 import type { CatalogView } from "./catalog-view.js";
-import type { FilterState } from "./collection.js";
-import { debounce } from "./debounce.js";
-import { requireElement } from "./dom.js";
-import {
-  DEFAULT_STATE,
-  readFilterState,
-  readFilterStateFromSearch,
-  writeFilterState,
-} from "./filters.js";
-import { createLatestRequest } from "./latest-request.js";
 import { readDataSource } from "./config.js";
 import { createService } from "./create-service.js";
+import { debounce } from "./debounce.js";
+import { requireElement } from "./dom.js";
+import { fillFilterForm, readQueryFromForm } from "./filter-form.js";
+import { createLatestRequest } from "./latest-request.js";
 import { readMockOptions } from "./mock-service.js";
+import { readLinkTarget, renderPagination } from "./pagination-view.js";
+import { DEFAULT_QUERY, type CatalogQuery } from "./types/catalog-query.js";
 
 const SEARCH_DELAY_MS = 250;
-let searchRuns = 0;
+
+type HistoryMode = "push" | "replace" | "none";
 
 const list = requireElement(".catalog__list", HTMLUListElement);
-const template = requireElement("#card-template", HTMLTemplateElement);
-const counter = requireElement(".favorites", HTMLElement);
 const form = requireElement("#catalog-filters", HTMLFormElement);
-const status = requireElement(".catalog__count", HTMLElement);
+const counter = requireElement(".favorites", HTMLElement);
 const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form);
-const statsList = requireElement(".catalog__stats", HTMLDListElement);
+const pagination = requireElement("#pagination", HTMLElement);
+const heading = requireElement("#menu-title", HTMLHeadingElement);
 
 const service = createService(
   readDataSource(new URL(window.location.href)),
@@ -33,9 +30,9 @@ const service = createService(
 const nextSignal = createLatestRequest();
 const view: CatalogView = {
   list,
-  template,
-  status,
-  statsList,
+  template: requireElement("#card-template", HTMLTemplateElement),
+  status: requireElement(".catalog__count", HTMLElement),
+  statsList: requireElement(".catalog__stats", HTMLDListElement),
   counter,
   empty: requireElement("#catalog-empty", HTMLElement),
   emptyMessage: requireElement("#catalog-empty-message", HTMLElement),
@@ -45,49 +42,66 @@ const view: CatalogView = {
   retry: requireElement("#catalog-retry", HTMLButtonElement),
   formId: form.id,
 };
-let state: FilterState = readFilterStateFromSearch(window.location.search);
-writeFilterState(form, state);
 
+let query: CatalogQuery = readCatalogQuery(
+  new URLSearchParams(window.location.search),
+);
+fillFilterForm(form, query);
 
-function updatePage(): void {
-  resetSort.hidden = state.sort === DEFAULT_STATE.sort;
-  syncAddress(state);
-    void loadCatalog(service, view, state, nextSignal());
+function addressFor(next: CatalogQuery): string {
+  const search = buildAddress(window.location.search, next);
+  return `${window.location.pathname}${search}${window.location.hash}`;
 }
 
-// function updatePage(): void {
-//   const visible = applyFilters(items, state);
-//   renderCatalog(list, visible, template, document.baseURI, {
-//     query: state.query,
-//     category: state.category,
-//     categoryLabel: formatFilterCategory(state.category),
-//     catalogEmpty: items.length === 0,
-//     formId: form.id,
-//   });
-//   status.textContent = formatFoundCount(visible.length);
-//   updateFavoriteCount(counter, list);
-//   resetSort.hidden = state.sort === DEFAULT_STATE.sort;
-//   const stats = calculateStats(visible);
-//   const byCategory = countByCategory(visible);
-//   renderStats(statsList, stats, byCategory);
-//   syncAddress(state);
-// }
+function writeAddress(next: CatalogQuery, mode: HistoryMode): void {
+  if (mode === "none") {
+    return;
+  }
+  const address = addressFor(next);
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (address === current) {
+    return;
+  }
+  if (mode === "push") {
+    history.pushState(null, "", address);
+  } else {
+    history.replaceState(null, "", address);
+  }
+}
 
-const renderQuery = debounce(() => {
-  searchRuns += 1;
-  const queryControl = form.elements.namedItem("query");
-  const queryValue =
-    queryControl instanceof HTMLInputElement ? queryControl.value : "";
-  console.log("[debounce] виклик №", searchRuns, "| запит:", queryValue);
-  state = readFilterState(new FormData(form));
-  updatePage();
+async function show(next: CatalogQuery, mode: HistoryMode): Promise<boolean> {
+  query = next;
+  resetSort.hidden = next.sort === DEFAULT_QUERY.sort;
+  writeAddress(next, mode);
+  const result = await loadCatalog(service, view, next, nextSignal());
+  if (result.status === "aborted") {
+    return false;
+  }
+  if (result.status === "failed") {
+    pagination.hidden = true;
+    return false;
+  }
+  if (result.page.page !== query.page) {
+    query = { ...query, page: result.page.page };
+    writeAddress(query, "replace");
+  }
+  renderPagination(
+    pagination,
+    result.page.page,
+    result.page.pages,
+    (page) => addressFor({ ...query, page }),
+  );
+  return true;
+}
+
+const searchLater = debounce(() => {
+  void show(readQueryFromForm(form), "replace");
 }, SEARCH_DELAY_MS);
 
 form.addEventListener("input", (event) => {
-  if (!(event.target instanceof HTMLInputElement) || event.target.name !== "query") {
-    return;
+  if (event.target instanceof HTMLInputElement && event.target.name === "query") {
+    searchLater();
   }
-  renderQuery();
 });
 
 form.addEventListener("change", (event) => {
@@ -98,66 +112,67 @@ form.addEventListener("change", (event) => {
   ) {
     return;
   }
-  state = readFilterState(new FormData(form));
-  updatePage();
+  void show(readQueryFromForm(form), "push");
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void show(readQueryFromForm(form), "push");
+});
+
+form.addEventListener("reset", () => {
+  void show({ ...DEFAULT_QUERY }, "push");
 });
 
 resetSort.addEventListener("click", () => {
   const sortControl = form.elements.namedItem("sort");
   if (sortControl instanceof HTMLSelectElement) {
-    sortControl.value = DEFAULT_STATE.sort;
+    sortControl.value = DEFAULT_QUERY.sort;
   }
-  state = readFilterState(new FormData(form));
-  updatePage();
-});
-
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  state = readFilterState(new FormData(form));
-  updatePage();
+  void show(readQueryFromForm(form), "push");
 });
 
 view.retry.addEventListener("click", () => {
-  updatePage();
+  void show(query, "none");
 });
 
-form.addEventListener("reset", () => {
-  state = { ...DEFAULT_STATE };
-  updatePage();
+pagination.addEventListener("click", (event) => {
+  if (
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+  if (!(event.target instanceof Element)) {
+    return;
+  }
+  const link = event.target.closest("a");
+  if (!(link instanceof HTMLAnchorElement) || !pagination.contains(link)) {
+    return;
+  }
+  const page = readLinkTarget(link);
+  if (page === null) {
+    return;
+  }
+  event.preventDefault();
+  void show({ ...query, page }, "push").then((shown) => {
+    if (shown) {
+      heading.focus();
+    }
+  });
+});
+
+window.addEventListener("popstate", () => {
+  query = readCatalogQuery(new URLSearchParams(window.location.search));
+  fillFilterForm(form, query);
+  void show(query, "none");
 });
 
 list.addEventListener("click", (event) => {
   handleCatalogClick(event, list, counter);
 });
 
-updatePage();
-
-function syncAddress(nextState: FilterState): void {
-  const url = new URL(window.location.href);
-  assignParam(url.searchParams, "query", nextState.query, DEFAULT_STATE.query);
-  assignParam(
-    url.searchParams,
-    "category",
-    nextState.category,
-    DEFAULT_STATE.category,
-  );
-  assignParam(url.searchParams, "sort", nextState.sort, DEFAULT_STATE.sort);
-  const next = `${url.pathname}${url.search}${url.hash}`;
-  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (next !== current) {
-    history.replaceState(null, "", next);
-  }
-}
-
-function assignParam(
-  params: URLSearchParams,
-  key: string,
-  value: string,
-  fallback: string,
-): void {
-  if (value === fallback) {
-    params.delete(key);
-  } else {
-    params.set(key, value);
-  }
-}
+void show(query, "replace");

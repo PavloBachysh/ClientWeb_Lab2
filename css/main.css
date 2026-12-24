@@ -693,6 +693,42 @@
     display: none;
   }
 
+    .pagination {
+    margin-block: var(--space-l);
+  }
+
+  .pagination[hidden] {
+    display: none;
+  }
+
+  .pagination__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pagination__list a,
+  .pagination__list [aria-current="page"] {
+    display: inline-block;
+    min-inline-size: 2.5rem;
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-s);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .pagination__list [aria-current="page"] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 700;
+  }
+
   .card--skeleton {
     pointer-events: none;
   }

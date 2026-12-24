@@ -39,7 +39,7 @@
 
   <main class="page" id="content">
     <section id="menu" aria-labelledby="menu-title">
-      <h1 id="menu-title">Фільми</h1>
+      <h1 id="menu-title" tabindex="-1">Фільми</h1>
 
 <form class="filters" id="catalog-filters" action="index.html" method="get">
         <p class="filters__field">
@@ -60,12 +60,32 @@
             <option value="added-desc">За датою додавання: спочатку нові</option>
             <option value="duration-asc">За тривалістю: спочатку короткі</option>
             <option value="duration-desc">За тривалістю: спочатку довгі</option>
+            <option value="rating-desc">За рейтингом: спочатку високі</option>
+            <option value="rating-asc">За рейтингом: спочатку низькі</option>
           </select>
 
           <span class="filters__heading">
             <button class="button button-secondary filters__reset" type="button" data-action="reset-sort" hidden>Скинути</button>
           </span>
         </p>
+
+        <fieldset class="filters__categories">
+          <legend class="filters__legend">Тип</legend>
+          <div class="chips">
+            <label class="chip">
+              <input class="chip__input" type="radio" name="type" value="all" checked>
+              Усі
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="type" value="film">
+              Фільми
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="type" value="series">
+              Серіали
+            </label>
+          </div>
+        </fieldset>
 
         <fieldset class="filters__categories">
           <legend class="filters__legend">Жанр</legend>
@@ -119,6 +139,7 @@
       </div>
 
       <ul class="catalog__list"></ul>
+      <nav id="pagination" class="pagination" aria-label="Сторінки каталогу" hidden></nav>
       <template id="card-template">
         <li class="catalog__item">
           <article class="card">
