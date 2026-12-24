@@ -1,7 +1,7 @@
 import { matchesQuery } from "./collection.js";
 import { items } from "./data.js";
 import { delay } from "./delay.js";
-import { NotFoundError, ServiceError } from "./errors.js";
+import { NotFoundError, ParseError, ServiceError } from "./errors.js";
 import { isMenuItem, isReview, isSeason, parseList, parseOne } from "./parse.js";
 import { reviews } from "./reviews-data.js";
 export const DEFAULT_MOCK_OPTIONS = {
@@ -42,12 +42,15 @@ async function respond(body, options, signal) {
     return JSON.stringify(body);
 }
 export function createMockService(options = DEFAULT_MOCK_OPTIONS) {
+    let catalog = items;
+    let reviewStore = reviews;
+    const createId = options.createId ?? (() => crypto.randomUUID());
     return {
         async getItems(signal) {
-            return parseList(await respond(items, options, signal), isMenuItem);
+            return parseList(await respond(catalog, options, signal), isMenuItem);
         },
         async getItem(id, signal) {
-            const found = items.find((item) => item.id === id) ?? null;
+            const found = catalog.find((item) => item.id === id) ?? null;
             const item = parseOne(await respond(found, options, signal), isMenuItem);
             if (item === null) {
                 throw new NotFoundError(id);
@@ -55,33 +58,55 @@ export function createMockService(options = DEFAULT_MOCK_OPTIONS) {
             return item;
         },
         async getItemsByCategory(category, signal) {
-            const body = items.filter((item) => item.category === category);
+            const body = catalog.filter((item) => item.category === category);
             return parseList(await respond(body, options, signal), isMenuItem);
         },
         async searchItems(query, signal) {
-            const body = items.filter((item) => matchesQuery(item, query));
+            const body = catalog.filter((item) => matchesQuery(item, query));
             return parseList(await respond(body, options, signal), isMenuItem);
         },
         async getReviews(itemId, signal) {
-            const body = reviews.filter((review) => review.itemId === itemId);
+            const body = reviewStore.filter((review) => review.itemId === itemId);
             return parseList(await respond(body, options, signal), isReview);
         },
         async getSeasons(itemId, signal) {
-            const found = items.find((item) => item.id === itemId);
+            const found = catalog.find((item) => item.id === itemId);
             const body = found?.type === "series" ? found.seasons : [];
             return parseList(await respond(body, options, signal), isSeason);
         },
         getPage() {
             return Promise.reject(new Error("Не реалізовано"));
         },
-        createItem() {
-            return Promise.reject(new Error("Не реалізовано"));
+        async createItem(item, signal) {
+            const created = { ...item, id: createId() };
+            const saved = parseOne(await respond(created, options, signal), isMenuItem);
+            if (saved === null) {
+                throw new ParseError();
+            }
+            catalog = [...catalog, saved];
+            return saved;
         },
-        updateItem() {
-            return Promise.reject(new Error("Не реалізовано"));
+        async updateItem(id, patch, signal) {
+            const found = catalog.find((item) => item.id === id);
+            const merged = found === undefined ? null : { ...found, ...patch };
+            const saved = parseOne(await respond(merged, options, signal), isMenuItem);
+            if (found === undefined) {
+                throw new NotFoundError(id);
+            }
+            if (saved === null) {
+                throw new ParseError();
+            }
+            catalog = catalog.map((item) => (item.id === id ? saved : item));
+            return saved;
         },
-        deleteItem() {
-            return Promise.reject(new Error("Не реалізовано"));
+        async deleteItem(id, signal) {
+            const found = catalog.find((item) => item.id === id) ?? null;
+            await respond(found, options, signal);
+            if (found === null) {
+                throw new NotFoundError(id);
+            }
+            catalog = catalog.filter((item) => item.id !== id);
+            reviewStore = reviewStore.filter((review) => review.itemId !== id);
         },
     };
 }
