@@ -179,7 +179,7 @@ async function removeItem() {
     try {
         await service.deleteItem(base.id);
         if (source === "api") {
-            window.location.assign("index.html");
+            window.location.assign("index.html?notice=deleted");
             return;
         }
         current = null;

@@ -207,6 +207,19 @@
    ========================================================================== */
 
 @layer components {
+
+    .notice {
+    margin-block: var(--space-s);
+    padding: var(--space-s);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-s);
+  }
+
+  .notice[hidden] {
+    display: none;
+  }
+
+  
   /* Пропуск до вмісту: видимий лише з клавіатури. */
   .skip-link {
     position: fixed;

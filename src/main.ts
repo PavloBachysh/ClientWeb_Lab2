@@ -9,8 +9,10 @@ import { requireElement } from "./dom.js";
 import { fillFilterForm, readQueryFromForm } from "./filter-form.js";
 import { createLatestRequest } from "./latest-request.js";
 import { readMockOptions } from "./mock-service.js";
+import { readNotice, showNotice, stripNotice } from "./notice.js";
 import { readLinkTarget, renderPagination } from "./pagination-view.js";
 import { DEFAULT_QUERY, type CatalogQuery } from "./types/catalog-query.js";
+
 
 const SEARCH_DELAY_MS = 250;
 
@@ -22,6 +24,7 @@ const counter = requireElement(".favorites", HTMLElement);
 const resetSort = requireElement("[data-action='reset-sort']", HTMLElement, form);
 const pagination = requireElement("#pagination", HTMLElement);
 const heading = requireElement("#menu-title", HTMLHeadingElement);
+const notice = requireElement("#notice", HTMLElement);
 
 const service = createService(
   readDataSource(new URL(window.location.href)),
@@ -42,6 +45,12 @@ const view: CatalogView = {
   retry: requireElement("#catalog-retry", HTMLButtonElement),
   formId: form.id,
 };
+
+const pendingNotice = readNotice(new URLSearchParams(window.location.search));
+if (pendingNotice !== null) {
+  showNotice(notice, pendingNotice);
+}
+stripNotice();
 
 let query: CatalogQuery = readCatalogQuery(
   new URLSearchParams(window.location.search),

@@ -92,7 +92,9 @@ async function createItem(current: HTMLFormElement): Promise<void> {
   try {
     const created = await service.createItem(draft);
     if (source === "api") {
-      window.location.assign(`details.html?id=${encodeURIComponent(created.id)}`);
+            window.location.assign(
+        `details.html?id=${encodeURIComponent(created.id)}&notice=created`,
+      );
       return;
     }
     setPending(
