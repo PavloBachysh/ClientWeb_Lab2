@@ -12,6 +12,12 @@ import { createLatestRequest } from "./latest-request.js";
 import { isMenuItem, parseList } from "./parse.js";
 import { items } from "./data.js";
 import { readDataSource } from "./config.js";
+import { buildAddress, buildCatalogParams, readCatalogQuery, writeCatalogQuery, } from "./catalog-query.js";
+import { diffItem, EDITABLE_FIELDS, isEmptyPatch } from "./item-diff.js";
+import { readNotice } from "./notice.js";
+import { paginate } from "./paginate.js";
+import { parsePageResponse } from "./parse.js";
+import { DEFAULT_QUERY } from "./types/catalog-query.js";
 import { buildSearchParams, buildUrl, createHttpService, } from "./http-service.js";
 import { describeError, toListState } from "./load-state.js";
 import { backoffDelay, isRetryable } from "./retry.js";
@@ -38,6 +44,7 @@ const sampleItems = [
         code: "INT-14",
         watched: true,
         fullDescription: null,
+        rating: 0,
         duration: 169,
     },
     {
@@ -53,6 +60,7 @@ const sampleItems = [
         code: "MAT-99",
         watched: true,
         fullDescription: null,
+        rating: 0,
         duration: 136,
     },
 ];
@@ -344,4 +352,114 @@ function checkPureFunctions() {
 await checkHttpService();
 checkPureFunctions();
 console.log("Перевірки REST-клієнта завершено");
+function recordFetch(body, status = 200) {
+    const calls = [];
+    const fetchFn = async (input, init) => {
+        const headers = new Headers(init?.headers);
+        calls.push({
+            method: init?.method ?? "GET",
+            url: String(input),
+            body: typeof init?.body === "string" ? init.body : null,
+            contentType: headers.get("Content-Type"),
+        });
+        return new Response(JSON.stringify(body), { status });
+    };
+    return { fetchFn, calls };
+}
+function firstOf(list) {
+    const first = list[0];
+    if (first === undefined) {
+        throw new Error("Немає даних для перевірок");
+    }
+    return first;
+}
+const firstItem = firstOf(items);
+const { id: _unusedId, ...newItemDraft } = firstItem;
+async function checkMutations() {
+    const created = recordFetch({ ...newItemDraft, id: "srv-1" }, 201);
+    const createdItem = await createHttpService(BASE, created.fetchFn, fastRetry)
+        .createItem(newItemDraft);
+    const post = created.calls[0];
+    console.assert(post?.method === "POST"
+        && post.contentType === "application/json"
+        && post.body !== null
+        && !("id" in JSON.parse(post.body)), "createItem: POST з JSON і тілом без id");
+    console.assert(createdItem.id === "srv-1", "createItem: id із відповіді сервера");
+    const patched = recordFetch({ ...firstItem, year: 1999 });
+    await createHttpService(BASE, patched.fetchFn, fastRetry)
+        .updateItem(firstItem.id, { year: 1999 });
+    const patch = patched.calls[0];
+    console.assert(patch?.method === "PATCH" && patch.body === '{"year":1999}', "updateItem: PATCH лише зі зміненим полем");
+    const removed = recordFetch(firstItem);
+    await createHttpService(BASE, removed.fetchFn, fastRetry).deleteItem(firstItem.id);
+    const del = removed.calls[0];
+    console.assert(del?.method === "DELETE" && del.body === null && del.contentType === null, "deleteItem: DELETE без тіла");
+    const gone = recordFetch({ error: "Not Found" }, 404);
+    const notFound = await captureError(createHttpService(BASE, gone.fetchFn, fastRetry).updateItem("x9", { year: 2000 }));
+    console.assert(notFound instanceof NotFoundError && gone.calls.length === 1, "updateItem: 404 дає NotFoundError без повторів");
+    const mock = createMockService(testOptions({ createId: () => "mock-1" }));
+    const addedItem = await mock.createItem(newItemDraft);
+    const total = (await mock.getItems()).length;
+    const changed = await mock.updateItem("mock-1", { title: "Інша назва" });
+    await mock.deleteItem("mock-1");
+    console.assert(addedItem.id === "mock-1"
+        && total === items.length + 1
+        && changed.title === "Інша назва"
+        && (await mock.getItems()).length === items.length, "імітація: створення, зміна й видалення");
+}
+function checkCatalogState() {
+    const invalid = readCatalogQuery(new URLSearchParams("category=juice&sort=random&page=-3&type=x"));
+    console.assert(invalid.category === "all"
+        && invalid.sort === DEFAULT_QUERY.sort
+        && invalid.page === 1
+        && invalid.type === "all", "readCatalogQuery: некоректні значення замінюються");
+    console.assert(readCatalogQuery(new URLSearchParams("page=abc")).page === 1, "readCatalogQuery: нечислова сторінка");
+    console.assert(writeCatalogQuery(DEFAULT_QUERY) === "", "writeCatalogQuery: стан за замовчуванням дає порожній рядок");
+    console.assert(writeCatalogQuery({ ...DEFAULT_QUERY, category: "comedy", page: 2 })
+        === "?category=comedy&page=2", "writeCatalogQuery: лише не типові значення");
+    console.assert(buildAddress("?source=mock&page=3", { ...DEFAULT_QUERY, sort: "rating-desc" })
+        === "?source=mock&sort=rating-desc", "buildAddress: зберігає чужі параметри й замінює свої");
+    const withSearch = buildCatalogParams({ ...DEFAULT_QUERY, category: "comedy", query: " Шрек " }, 6);
+    const where = withSearch["_where"] ?? "";
+    console.assert(where.includes('"category":{"eq":"comedy"}') && where.includes('"contains":"шрек"'), "buildCatalogParams: категорія й пошук в одному _where");
+    console.assert(!("_where" in buildCatalogParams(DEFAULT_QUERY, 6)), "buildCatalogParams: без умов немає _where");
+    const outOfRange = paginate([1, 2, 3, 4, 5, 6, 7], 9, 6);
+    console.assert(outOfRange.page === 2 && outOfRange.data.length === 1, "paginate: сторінка за межами замінюється останньою");
+    const emptyPage = paginate([], 3, 6);
+    console.assert(emptyPage.page === 1 && emptyPage.pages === 1 && emptyPage.total === 0, "paginate: порожній масив");
+    const response = JSON.stringify({
+        first: 1,
+        prev: 1,
+        next: null,
+        last: 2,
+        pages: 2,
+        items: 7,
+        data: [items[0], { id: 1 }],
+    });
+    const parsed = parsePageResponse(response);
+    console.assert(parsed !== null && parsed.page === 2 && parsed.total === 7 && parsed.data.length === 1, "parsePageResponse: номер сторінки, відкидання некоректних");
+    console.assert(parsePageResponse("[]") === null, "parsePageResponse: масив дає null");
+}
+function checkDiffAndNotice() {
+    console.assert(isEmptyPatch(diffItem(firstItem, { ...firstItem })), "diffItem: без змін порожній патч");
+    const onlyTitle = diffItem(firstItem, { ...firstItem, title: "Нова назва" });
+    console.assert(JSON.stringify(onlyTitle) === '{"title":"Нова назва"}', "diffItem: лише змінене поле");
+    const itemKeys = Object.keys(firstItem);
+    const skipped = ["id", "type", "rating", "duration", "seasons"];
+    console.assert(itemKeys.every((key) => skipped.includes(key) || EDITABLE_FIELDS.some((field) => field === key)), "EDITABLE_FIELDS містить усі редаговані поля");
+    const series = items.find((item) => item.type === "series");
+    if (series !== undefined) {
+        const asFilm = { ...series, type: "film", duration: 90 };
+        const switched = diffItem(series, asFilm);
+        console.assert(switched.type === "film" && switched.duration === 90
+            && JSON.stringify(switched.seasons) === "[]", "diffItem: серіал у фільм дає type, duration і seasons: []");
+    }
+    console.assert(readNotice(new URLSearchParams("notice=created")) === "created"
+        && readNotice(new URLSearchParams("notice=<script>")) === null
+        && readNotice(new URLSearchParams("")) === null, "readNotice: відомий ключ і сторонній текст");
+}
+await checkMutations();
+checkCatalogState();
+checkDiffAndNotice();
+console.log("Перевірки CRUD завершено");
 //# sourceMappingURL=checks.js.map

@@ -1,8 +1,10 @@
+import { buildCatalogParams } from "./catalog-query.js";
 import { normalize } from "./collection.js";
 import { API_BASE_URL, MAX_ATTEMPTS, REQUEST_TIMEOUT_MS, RETRY_BASE_DELAY_MS, } from "./config.js";
 import { HttpError, isAbortError, NetworkError, NotFoundError, ParseError, } from "./errors.js";
 import { withTimeout } from "./latest-request.js";
-import { isMenuItem, isReview, isSeason, parseList, parseOne, } from "./parse.js";
+import { PER_PAGE } from "./types/catalog-query.js";
+import { isMenuItem, isReview, isSeason, parseList, parseOne, parsePageResponse, } from "./parse.js";
 import { retry } from "./retry.js";
 export function buildUrl(baseUrl, path, params = {}) {
     const url = new URL(path, baseUrl);
@@ -24,13 +26,18 @@ export function buildSearchParams(query) {
     };
     return { _where: JSON.stringify(where) };
 }
-export async function requestText(fetchFn, url, signal) {
+export function createRequestInit(method, body, signal) {
+    const headers = { Accept: "application/json" };
+    if (body === undefined) {
+        return { method, headers, signal };
+    }
+    headers["Content-Type"] = "application/json";
+    return { method, headers, body: JSON.stringify(body), signal };
+}
+export async function requestText(fetchFn, url, init) {
     let response;
     try {
-        response = await fetchFn(url, {
-            headers: { Accept: "application/json" },
-            signal,
-        });
+        response = await fetchFn(url, init);
     }
     catch (error) {
         if (isAbortError(error)) {
@@ -54,13 +61,28 @@ function parseOrThrow(parse) {
 export function createHttpService(baseUrl = API_BASE_URL, fetchFn = fetch, options = {}) {
     const baseDelayMs = options.baseDelayMs ?? RETRY_BASE_DELAY_MS;
     const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
+    function attemptSignal(signal) {
+        return signal === undefined
+            ? AbortSignal.timeout(timeoutMs)
+            : withTimeout(signal, timeoutMs);
+    }
+    function send(method, url, body, signal) {
+        return requestText(fetchFn, url, createRequestInit(method, body, attemptSignal(signal)));
+    }
+    async function sendForItem(method, id, body, params, signal) {
+        const url = buildUrl(baseUrl, `titles/${encodeURIComponent(id)}`, params);
+        try {
+            return await send(method, url, body, signal);
+        }
+        catch (error) {
+            if (error instanceof HttpError && error.status === 404) {
+                throw new NotFoundError(id);
+            }
+            throw error;
+        }
+    }
     function fetchText(url, signal) {
-        return retry(() => {
-            const attemptSignal = signal === undefined
-                ? AbortSignal.timeout(timeoutMs)
-                : withTimeout(signal, timeoutMs);
-            return requestText(fetchFn, url, attemptSignal);
-        }, { attempts: MAX_ATTEMPTS, baseDelayMs, signal, random: options.random });
+        return retry(() => requestText(fetchFn, url, createRequestInit("GET", undefined, attemptSignal(signal))), { attempts: MAX_ATTEMPTS, baseDelayMs, signal, random: options.random });
     }
     async function getList(path, params, isElement, signal) {
         const url = buildUrl(baseUrl, path, params);
@@ -100,6 +122,34 @@ export function createHttpService(baseUrl = API_BASE_URL, fetchFn = fetch, optio
         },
         getSeasons(itemId, signal) {
             return getList("seasons", { titleId: itemId }, isSeason, signal);
+        },
+        async getPage(query, signal) {
+            const url = buildUrl(baseUrl, "titles", buildCatalogParams(query, PER_PAGE));
+            const text = await fetchText(url, signal);
+            const page = parseOrThrow(() => parsePageResponse(text));
+            if (page === null) {
+                throw new ParseError();
+            }
+            return page;
+        },
+        async createItem(item, signal) {
+            const text = await send("POST", buildUrl(baseUrl, "titles"), item, signal);
+            const created = parseOrThrow(() => parseOne(text, isMenuItem));
+            if (created === null) {
+                throw new ParseError();
+            }
+            return created;
+        },
+        async updateItem(id, patch, signal) {
+            const text = await sendForItem("PATCH", id, patch, {}, signal);
+            const updated = parseOrThrow(() => parseOne(text, isMenuItem));
+            if (updated === null) {
+                throw new ParseError();
+            }
+            return updated;
+        },
+        async deleteItem(id, signal) {
+            await sendForItem("DELETE", id, undefined, { _dependent: "seasons" }, signal);
         },
     };
 }

@@ -1,20 +1,36 @@
 import { createCard } from "./card.js";
 import { calculateStats, countByCategory } from "./collection.js";
-import { items } from "./data.js";
+import { readDataSource } from "./config.js";
+import { createService } from "./create-service.js";
 import { requireElement } from "./dom.js";
 import { formDataToItem, todayIso } from "./form-data.js";
+import { isPending, setPending } from "./form-state.js";
 import { createRuleMap, showModelError, handleFieldBlur, handleFieldChange, handleFieldInput, handleReset, handleSubmit, } from "./form-validation.js";
+import { describeError } from "./load-state.js";
+import { readMockOptions } from "./mock-service.js";
 import { renderStats } from "./stats.js";
 import { itemFieldRules } from "./validators.js";
 import { syncTypeGroups } from "./type-switch.js";
+const source = readDataSource(new URL(window.location.href));
+const service = createService(source, readMockOptions(window.location.search));
 const stats = requireElement(".catalog__stats", HTMLDListElement);
-renderStats(stats, calculateStats(items), countByCategory(items));
 const form = requireElement("#add-film", HTMLFormElement);
 const summary = requireElement("#add-film-errors", HTMLElement);
+const status = requireElement("#add-film-status", HTMLElement);
 const preview = requireElement("#add-film-preview", HTMLElement);
 const previewList = requireElement("#add-film-preview-list", HTMLElement);
 const previewJson = requireElement("#add-film-preview-json", HTMLElement);
 const template = requireElement("#card-template", HTMLTemplateElement);
+let existing = [];
+async function loadExisting() {
+    try {
+        existing = await service.getItems();
+        renderStats(stats, calculateStats(existing), countByCategory(existing));
+    }
+    catch (error) {
+        console.error(error);
+    }
+}
 function readFormType() {
     const control = form.elements.namedItem("type");
     if (control instanceof HTMLSelectElement || control instanceof HTMLInputElement) {
@@ -28,7 +44,7 @@ const options = {
     dependents: { type: ["seasons"] },
     getContext() {
         return {
-            items,
+            items: existing,
             currentId: null,
             today: todayIso(),
             category: "",
@@ -38,21 +54,40 @@ const options = {
     onInvalid: hidePreview,
     onReset() {
         hidePreview();
+        status.textContent = "";
         syncTypeGroups(form);
     },
     onValid(current) {
-        const result = formDataToItem(new FormData(current), {
-            id: `m-${crypto.randomUUID().slice(0, 8)}`,
-            seasons: [],
-        });
-        if (!result.ok) {
-            hidePreview();
-            showModelError(current, result.field);
-            return;
-        }
-        showPreview(result.item);
+        void createItem(current);
     },
 };
+async function createItem(current) {
+    if (isPending(current)) {
+        return;
+    }
+    const result = formDataToItem(new FormData(current), { seasons: [] });
+    if (!result.ok) {
+        hidePreview();
+        showModelError(current, result.field);
+        return;
+    }
+    const { id: _generated, ...draft } = result.item;
+    setPending(current, status, true, "Збереження…");
+    try {
+        const created = await service.createItem(draft);
+        if (source === "api") {
+            window.location.assign(`details.html?id=${encodeURIComponent(created.id)}&notice=created`);
+            return;
+        }
+        setPending(current, status, false, "Позицію додано (імітація: після перезавантаження сторінки зміни зникнуть)");
+        showPreview(created);
+        void loadExisting();
+    }
+    catch (error) {
+        console.error(error);
+        setPending(current, status, false, describeError(error).message);
+    }
+}
 form.noValidate = true;
 form.addEventListener("input", (event) => handleFieldInput(event, options));
 form.addEventListener("focusout", (event) => handleFieldBlur(event, options));
@@ -61,6 +96,7 @@ form.addEventListener("submit", (event) => handleSubmit(event, form, options));
 form.addEventListener("reset", (event) => handleReset(event, form, options));
 form.addEventListener("change", () => syncTypeGroups(form));
 syncTypeGroups(form);
+void loadExisting();
 function hidePreview() {
     preview.hidden = true;
     previewList.replaceChildren();

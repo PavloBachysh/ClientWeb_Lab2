@@ -45,11 +45,19 @@
 
     <h1 id="edit-title">Редагування позиції</h1>
     <p>Форма заповнена поточними даними позиції. Кнопка «Скасувати зміни» повертає ці дані, а не порожні поля.</p>
+    
+    
+    <div id="edit-error" role="alert" hidden>
+      <p id="edit-error-message"></p>
+      <button class="button button--secondary" id="edit-retry" type="button">Спробувати ще раз</button>
+    </div>
+
     <p id="edit-missing" hidden>Фільм або серіал не знайдено. <a href="admin.html">Повернутися до адміністрування</a></p>
 
     <div id="edit-film-errors" class="form-errors" tabindex="-1" hidden></div>
+    <p id="edit-film-status" class="form__status" role="status"></p>
 
-    <form class="form" id="edit-film" action="admin-edit.html" method="get">
+    <form class="form" id="edit-film" action="admin-edit.html" method="get" hidden>
       <input type="hidden" name="id">
 
       <fieldset class="form__group">
@@ -72,7 +80,7 @@
           <span id="type-error" class="form__error"></span>
         </p>
 
-        <p class="form__field">
+        <p class="form__field" data-type-group="series">
           <label class="form__label" for="seasons">Кількість сезонів</label>
           <input id="seasons" name="seasons" type="number" min="1" max="100" step="1" inputmode="numeric"
             aria-describedby="seasons-hint seasons-error">
@@ -102,7 +110,7 @@
           <span id="year-error" class="form__error"></span>
         </p>
 
-        <p class="form__field">
+        <p class="form__field" data-type-group="film">
           <label class="form__label" for="duration">Тривалість, хв.</label>
           <input id="duration" name="duration" type="number" required min="1" max="600" step="1" inputmode="numeric"
             aria-describedby="duration-hint duration-error" title="Вкажіть тривалість (число від 1 до 600)">
@@ -160,6 +168,7 @@
       <p class="form__actions">
         <button class="button button--primary" type="submit">Зберегти зміни</button>
         <button class="button button--secondary" type="reset">Скасувати зміни</button>
+        <button class="button button--secondary" id="delete-button" type="button">Видалити позицію</button>
         <a class="button button--secondary" href="admin.html">Повернутися до адміністрування</a>
       </p>
     </form>
@@ -212,6 +221,17 @@
       <small>© 2026 Фільми. Сторінка каталогу.</small>
     </p>
   </footer>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog">
+      <h2 id="delete-title">Видалити позицію?</h2>
+      <p>Цю дію не можна скасувати.</p>
+      <p>
+        <button class="button button--secondary" value="cancel">Скасувати</button>
+        <button class="button button--primary" value="confirm">Видалити</button>
+      </p>
+    </form>
+  </dialog>
 
   <script type="module" src="js/admin-edit-page.js"></script>
 </body>

@@ -39,7 +39,8 @@
 
   <main class="page" id="content">
     <section id="menu" aria-labelledby="menu-title">
-      <h1 id="menu-title">Фільми</h1>
+      <h1 id="menu-title" tabindex="-1">Фільми</h1>
+      <p id="notice" class="notice" role="status" hidden></p>
 
 <form class="filters" id="catalog-filters" action="index.html" method="get">
         <p class="filters__field">
@@ -60,12 +61,32 @@
             <option value="added-desc">За датою додавання: спочатку нові</option>
             <option value="duration-asc">За тривалістю: спочатку короткі</option>
             <option value="duration-desc">За тривалістю: спочатку довгі</option>
+            <option value="rating-desc">За рейтингом: спочатку високі</option>
+            <option value="rating-asc">За рейтингом: спочатку низькі</option>
           </select>
 
           <span class="filters__heading">
             <button class="button button-secondary filters__reset" type="button" data-action="reset-sort" hidden>Скинути</button>
           </span>
         </p>
+
+        <fieldset class="filters__categories">
+          <legend class="filters__legend">Тип</legend>
+          <div class="chips">
+            <label class="chip">
+              <input class="chip__input" type="radio" name="type" value="all" checked>
+              Усі
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="type" value="film">
+              Фільми
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="type" value="series">
+              Серіали
+            </label>
+          </div>
+        </fieldset>
 
         <fieldset class="filters__categories">
           <legend class="filters__legend">Жанр</legend>
@@ -119,6 +140,7 @@
       </div>
 
       <ul class="catalog__list"></ul>
+      <nav id="pagination" class="pagination" aria-label="Сторінки каталогу" hidden></nav>
       <template id="card-template">
         <li class="catalog__item">
           <article class="card">
@@ -148,129 +170,6 @@
       </template>
     </section>
 
-<section id="add" aria-labelledby="add-title">
-      <h2 id="add-title">Додати новий фільм або серіал</h2>
-      <p>Заповніть усі поля, щоб додати позицію до каталогу.</p>
-
-      <div id="add-film-errors" class="form-errors" tabindex="-1" hidden></div>
-
-      <form class="form" id="add-film" action="#add" method="get">
-        <fieldset class="form__group">
-          <legend class="form__legend">Основні дані</legend>
-
-          <p class="form__field">
-            <label class="form__label" for="title">Назва</label>
-            <input id="title" name="title" type="text" required minlength="2" maxlength="80" autocomplete="off"
-              aria-describedby="title-hint title-error">
-            <span class="form__hint" id="title-hint">Від 2 до 80 символів.</span>
-            <span id="title-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field">
-            <label class="form__label" for="type">Тип</label>
-            <select id="type" name="type" required aria-describedby="type-error">
-              <option value="film">Фільм</option>
-              <option value="series">Серіал</option>
-            </select>
-            <span id="type-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field" data-type-group="series">
-            <label class="form__label" for="seasons">Кількість сезонів</label>
-            <input id="seasons" name="seasons" type="number" min="1" max="100" step="1" inputmode="numeric"
-              aria-describedby="seasons-hint seasons-error">
-            <span class="form__hint" id="seasons-hint">Обов'язково для серіалу; для фільму має бути порожнім.</span>
-            <span id="seasons-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field">
-            <label class="form__label" for="category">Жанр</label>
-            <select id="category" name="category" required aria-describedby="category-error">
-              <option value="">Оберіть жанр</option>
-              <option value="comedy">Комедія</option>
-              <option value="fantasy">Фантастика</option>
-              <option value="detective">Детектив</option>
-              <option value="horror">Хорор</option>
-              <option value="action">Екшн</option>
-              <option value="thriller">Трилер</option>
-            </select>
-            <span id="category-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field">
-            <label class="form__label" for="year">Рік</label>
-            <input id="year" name="year" type="number" required min="1888" max="2027" step="1" inputmode="numeric"
-              aria-describedby="year-hint year-error">
-            <span class="form__hint" id="year-hint">Від 1888 до 2027 року.</span>
-            <span id="year-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field"data-type-group="film">
-            <label class="form__label" for="duration">Тривалість, хв.</label>
-            <input id="duration" name="duration" type="number" required min="1" max="600" step="1" inputmode="numeric"
-              aria-describedby="duration-hint duration-error" title="Вкажіть тривалість (число від 1 до 600)">
-            <span class="form__hint" id="duration-hint">Від 1 до 600 хвилин.</span>
-            <span id="duration-error" class="form__error"></span>
-          </p>
-        </fieldset>
-
-        <fieldset class="form__group">
-          <legend class="form__legend">Опис та додаткові дані</legend>
-
-          <p class="form__field">
-            <label class="form__label" for="image">Зображення</label>
-            <input id="image" name="image" type="file" accept="image/svg+xml,image/webp,image/png,image/jpeg,image/jpg" required
-              aria-describedby="image-hint image-error">
-            <span class="form__hint" id="image-hint">Підтримувані формати: SVG, WebP, PNG, JPEG.</span>
-            <span id="image-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field">
-            <label class="form__label" for="plot">Короткий опис сюжету</label>
-            <textarea id="plot" name="plot" required maxlength="300" rows="4"
-              aria-describedby="plot-hint plot-error"></textarea>
-            <span class="form__hint" id="plot-hint">До 300 символів.</span>
-            <span id="plot-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field">
-            <label class="form__label" for="addedAt">Дата додавання</label>
-            <input id="addedAt" name="addedAt" type="date" required min="2024-01-01" max="2027-12-31"
-              aria-describedby="addedAt-hint addedAt-error">
-            <span class="form__hint" id="addedAt-hint">Дата між 2024-01-01 та 2027-12-31, не пізніше за сьогодні.</span>
-            <span id="addedAt-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field">
-            <label class="form__label" for="code">Кодова назва</label>
-            <input id="code" name="code" type="text" required pattern="^[A-Z]{4}-\d{2}$" maxlength="20"
-              data-pattern-message="Формат ABCD-12: 4 великі латинські літери, дефіс і 2 цифри"
-              aria-describedby="code-hint code-error" autocomplete="off" title="Вкажіть кодову назву у форматі ABCD-12">
-            <span class="form__hint" id="code-hint">Формат ABCD-12 (4 великі літери, дефіс, 2 цифри).</span>
-            <span id="code-error" class="form__error"></span>
-          </p>
-
-          <p class="form__field form__field--choice">
-            <label class="form__label" for="watched">
-              <input id="watched" name="watched" type="checkbox" checked>
-              Переглянуто
-            </label>
-          </p>
-        </fieldset>
-
-        <p class="form__actions">
-          <button class="button button--primary" type="submit">Зберегти</button>
-          <button class="button button--secondary" type="reset">Скасувати</button>
-        </p>
-      </form>
-
-      <section id="add-film-preview" class="preview" hidden aria-labelledby="add-film-preview-title">
-        <h3 id="add-film-preview-title">Попередній перегляд</h3>
-        <ul id="add-film-preview-list" class="catalog__list"></ul>
-        <pre id="add-film-preview-json" class="preview__json"></pre>
-      </section>
-    </section>
-
     <section id="stats" aria-labelledby="stats-title">
       <h2 id="stats-title">Статистика</h2>
       <dl class="catalog__stats specs specs--full"></dl>
@@ -291,7 +190,6 @@
     </p>
   </footer>
 
-<script type="module" src="js/admin-page.js"></script>
 <script type="module" src="js/main.js"></script>
 <script type="module" src="js/checks.js"></script>
 </body>

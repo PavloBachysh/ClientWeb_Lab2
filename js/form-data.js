@@ -38,6 +38,7 @@ export function formDataToItem(formData, context = {}) {
         code: normalizeText(readText(formData, "code")),
         watched: formData.has("watched"),
         fullDescription: context.fullDescription ?? null,
+        rating: context.rating ?? 0,
     };
     if (type === "series") {
         const seasons = context.seasons ? [...context.seasons] : [];

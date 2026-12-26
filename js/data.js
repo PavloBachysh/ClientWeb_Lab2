@@ -1,4 +1,6 @@
-export const items = [
+import { averageRating } from "./rating.js";
+import { reviews } from "./reviews-data.js";
+const catalog = [
     {
         id: "m1",
         code: "DAND-94",
@@ -213,6 +215,10 @@ export const items = [
         fullDescription: null,
     }
 ];
+export const items = catalog.map((item) => ({
+    ...item,
+    rating: averageRating(reviews, item.id),
+}));
 export function lookupItem(items, id) {
     if (id === null) {
         return { status: "missing-id" };
