@@ -147,6 +147,7 @@ async function saveChanges(formElement) {
     if (isEmptyPatch(patch)) {
         hidePreview();
         status.textContent = "Змін немає";
+        status.scrollIntoView({ block: "center" });
         return;
     }
     setPending(formElement, status, true, "Збереження…");
@@ -158,6 +159,7 @@ async function saveChanges(formElement) {
         syncTypeGroups(formElement);
         showTitle(updated);
         setPending(formElement, status, false, "Зміни збережено");
+        status.scrollIntoView({ block: "center" });
         showPreview(updated);
     }
     catch (error) {
