@@ -688,8 +688,14 @@
   }
 
   #menu > .filters {
-    grid-area: filters;
-    margin-block-end: 0;
+    /* grid-area: filters; */
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  #menu > .filters > * {
+    flex: 0 0 auto; /* висота за вмістом на всіх ширинах */
   }
 
   #menu > .catalog {
@@ -783,7 +789,7 @@
 
   .chips {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-s);
     overflow-x: auto;

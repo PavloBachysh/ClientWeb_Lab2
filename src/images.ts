@@ -38,3 +38,4 @@ export function buildVariantSrcset(
     .map((width) => `${buildVariantPath(id, variant, width)} ${width}w`)
     .join(", ");
 }
+
