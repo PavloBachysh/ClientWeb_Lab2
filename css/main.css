@@ -148,8 +148,10 @@
     color: var(--color-accent);
   }
 
-  a:hover {
-    color: var(--color-accent-hover);
+  @media (hover: hover) {
+    a:hover {
+      color: var(--color-accent-hover);
+    }
   }
 
   :focus-visible {
@@ -223,6 +225,58 @@
    ========================================================================== */
 
 @layer components {
+
+  .seasons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .seasons__item {
+    container: season / inline-size;
+  }
+
+  .season {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .season__title {
+    margin: 0;
+    font-size: clamp(1.05rem, 0.95rem + 1.5cqi, 1.35rem);
+  }
+
+  .season__year,
+  .season__episodes {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  @container season (width >= 18rem) {
+    .season {
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+    }
+
+    .season__title {
+      grid-column: 1;
+    }
+
+    .season__year {
+      grid-column: 2;
+    }
+
+    .season__episodes {
+      grid-column: 1 / -1;
+    }
+  }
 
     .notice {
     margin-block: var(--space-s);
@@ -311,13 +365,25 @@
     white-space: nowrap;
   }
 
+  .site-header__logo:visited {
+    color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .site-header__logo:hover {
+      color: var(--color-text);
+    }
+  }
+
   .site-header__logo img {
     border-radius: var(--radius-s);
     transition: transform 0.25s ease;
   }
 
-  .site-header__logo:hover img {
-    transform: scale(1.08) rotate(-4deg);
+  @media (hover: hover) {
+    .site-header__logo:hover img {
+      transform: scale(1.08) rotate(-4deg);
+    }
   }
 
   .site-header__logo:hover,
@@ -351,9 +417,11 @@
     transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .site-nav__link:hover,
-  .site-footer__link:hover {
-    background: var(--color-row);
+  @media (hover: hover) {
+    .site-nav__link:hover,
+    .site-footer__link:hover {
+      background: var(--color-row);
+    }
   }
 
   .site-nav__link[aria-current="page"],
@@ -364,10 +432,12 @@
     box-shadow: 0 2px 8px rgb(194 65 23 / 0.3);
   }
 
-  .site-nav__link[aria-current="page"]:hover,
-  .site-footer__link[aria-current="page"]:hover {
-    background: var(--color-accent-hover);
-    color: var(--color-on-accent);
+  @media (hover: hover) {
+    .site-nav__link[aria-current="page"]:hover,
+    .site-footer__link[aria-current="page"]:hover {
+      background: var(--color-accent-hover);
+      color: var(--color-on-accent);
+    }
   }
 
   /* Навігація: на вузьких екранах popover, від 40rem рядок посилань. */
@@ -484,11 +554,13 @@
     box-shadow: 0 2px 8px rgb(194 65 23 / 0.25);
   }
 
-  .button--primary:hover {
-    border-color: var(--color-accent-hover);
-    background: var(--color-accent-hover);
-    color: var(--color-on-accent);
-    box-shadow: 0 4px 12px rgb(194 65 23 / 0.35);
+  @media (hover: hover) {
+    .button--primary:hover {
+      border-color: var(--color-accent-hover);
+      background: var(--color-accent-hover);
+      color: var(--color-on-accent);
+      box-shadow: 0 4px 12px rgb(194 65 23 / 0.35);
+    }
   }
 
   .button--primary:visited {
@@ -501,10 +573,12 @@
     color: var(--color-text);
   }
 
-  .button--secondary:hover,
-  .button--secondary:visited:hover {
-    background: var(--color-row);
-    color: var(--color-text);
+  @media (hover: hover) {
+    .button--secondary:hover,
+    .button--secondary:visited:hover {
+      background: var(--color-row);
+      color: var(--color-text);
+    }
   }
 
   .button--secondary:visited {
@@ -743,10 +817,12 @@
     transition: all 0.2s ease;
   }
 
-  .chip:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    background: var(--color-row);
+  @media (hover: hover) {
+    .chip:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: var(--color-row);
+    }
   }
 
   .chip__input {
@@ -765,10 +841,12 @@
     color: var(--color-on-accent);
   }
 
-  .chip:has(.chip__input:checked):hover {
-    border-color: var(--color-accent-hover);
-    background: var(--color-accent-hover);
-    color: var(--color-on-accent);
+  @media (hover: hover) {
+    .chip:has(.chip__input:checked):hover {
+      border-color: var(--color-accent-hover);
+      background: var(--color-accent-hover);
+      color: var(--color-on-accent);
+    }
   }
 
   .chip:has(.chip__input:focus-visible) {
@@ -857,6 +935,17 @@
     font-weight: 700;
   }
 
+  @media (pointer: coarse) {
+    .chip,
+    .button,
+    .site-nav__link,
+    .card__footer button,
+    .pagination__list a,
+    .pagination__list [aria-current="page"] {
+      min-block-size: 2.75rem;
+    }
+  }
+
   dialog {
     max-inline-size: min(28rem, 90vw);
     padding: var(--space-l);
@@ -874,9 +963,11 @@
     pointer-events: none;
   }
 
-  .card--skeleton:hover {
-    transform: none;
-    box-shadow: var(--shadow-card);
+  @media (hover: hover) {
+    .card--skeleton:hover {
+      transform: none;
+      box-shadow: var(--shadow-card);
+    }
   }
 
   .card--skeleton .card__media {
@@ -951,9 +1042,11 @@
     pointer-events: none;
   }
 
-  .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.35), 0 4px 10px -2px rgb(0 0 0 / 0.2);
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.35), 0 4px 10px -2px rgb(0 0 0 / 0.2);
+    }
   }
 
   /* Візуальний акцент для переглянутого фільму. */
@@ -975,9 +1068,11 @@
     transition: color 0.15s ease;
   }
 
-  .card__title-link:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
+  @media (hover: hover) {
+    .card__title-link:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
   }
 
   .card__media {
@@ -996,8 +1091,10 @@
     transition: transform 0.3s ease;
   }
 
-  .card:hover .card__media img {
-    transform: scale(1.04);
+  @media (hover: hover) {
+    .card:hover .card__media img {
+      transform: scale(1.04);
+    }
   }
 
   .card__top-meta {
@@ -1368,8 +1465,10 @@
     background: var(--color-row);
   }
 
-  .data-table tbody tr:hover {
-    background: var(--color-row);
+  @media (hover: hover) {
+    .data-table tbody tr:hover {
+      background: var(--color-row);
+    }
   }
 
   .data-table__number {
