@@ -880,7 +880,7 @@
   }
 
   .card--skeleton .card__media {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 2 / 3;
     background: var(--color-border);
   }
 
@@ -1374,6 +1374,8 @@
 
   .table-scroll {
     overflow-x: auto;
+    max-inline-size: 100%;
+    border-radius: var(--radius-m);
   }
 
   /* Часті запитання. Власний маркер summary через ::before. */
@@ -1432,9 +1434,13 @@
   .video-figure {
     margin-inline: 0;
     max-inline-size: 40rem;
+    min-inline-size: 0;
   }
 
   .video-figure video {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 9 / 16;
     border-radius: var(--radius-m);
     background: var(--color-text);
     box-shadow: var(--shadow-card);

@@ -33,6 +33,7 @@ import {
 } from "./catalog-query.js";
 import { diffItem, EDITABLE_FIELDS, isEmptyPatch } from "./item-diff.js";
 import { readNotice } from "./notice.js";
+import { buildImagePath, buildSrcset, CARD_SIZES, IMAGE_WIDTHS } from "./images.js";
 import { paginate } from "./paginate.js";
 import { parsePageResponse } from "./parse.js";
 import { DEFAULT_QUERY } from "./types/catalog-query.js";
@@ -771,3 +772,24 @@ await checkMutations();
 checkCatalogState();
 checkDiffAndNotice();
 console.log("Перевірки CRUD завершено");
+
+
+// ЛР16
+console.assert(
+  buildImagePath("a b", 320) === "images/a%20b-320.webp",
+  "buildImagePath: ідентифікатор із пробілом кодується",
+);
+console.assert(
+  buildSrcset("m1", [320, 480]) === "images/m1-320.webp 320w, images/m1-480.webp 480w",
+  "buildSrcset: порядок і формат",
+);
+console.assert(buildSrcset("m1", []) === "", "buildSrcset: порожній перелік ширин");
+console.assert(
+  CARD_SIZES === "(width >= 64rem) 20rem, (width >= 40rem) 45vw, 100vw",
+  "CARD_SIZES: значення не змінилося випадково",
+);
+console.assert(
+  IMAGE_WIDTHS.join(",") === "320,480,640,960",
+  "IMAGE_WIDTHS: набір ширин",
+);
+console.log("Перевірки зображень завершено");
