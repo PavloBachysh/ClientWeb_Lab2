@@ -688,14 +688,13 @@
   }
 
   #menu > .filters {
-    /* grid-area: filters; */
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
   }
 
   #menu > .filters > * {
-    flex: 0 0 auto; /* висота за вмістом на всіх ширинах */
+    flex: 0 0 auto; 
   }
 
   #menu > .catalog {
