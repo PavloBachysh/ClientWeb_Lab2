@@ -422,7 +422,14 @@ function createSeasonsTable(seasons: readonly Season[]): HTMLElement {
   }
 
   table.append(caption, head, body);
-  section.append(heading, table);
+  const wrapper = document.createElement("div");
+  wrapper.className = "table-scroll";
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute("role", "region");
+  wrapper.setAttribute("aria-label", "Сезони та випуски");
+  wrapper.append(table);
+
+  section.append(heading, wrapper);
   return section;
 }
 

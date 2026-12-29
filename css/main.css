@@ -32,9 +32,15 @@
     margin: 0;
   }
 
-  img {
+  img,
+  video {
     max-inline-size: 100%;
     block-size: auto;
+  }
+
+  pre {
+    max-inline-size: 100%;
+    overflow-x: auto;
   }
 
   button,
@@ -370,6 +376,48 @@
   .site-footer__link[aria-current="page"]:hover {
     background: var(--color-accent-hover);
     color: var(--color-on-accent);
+  }
+
+  /* Навігація: на вузьких екранах popover, від 40rem рядок посилань. */
+  .site-nav__list[popover] {
+    position: fixed;
+    inset: auto var(--space-m) var(--space-m);
+    inline-size: auto;
+    margin: 0;
+    padding: var(--space-m);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-card);
+  }
+
+  .site-nav__list[popover]:popover-open {
+    display: grid;
+  }
+
+  .site-nav__list[popover]:not(:popover-open) {
+    display: none;
+  }
+
+  .site-nav__list[popover]::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  @media (width >= 40rem) {
+    .site-nav .site-nav__toggle {
+      display: none;
+    }
+
+    .site-nav__list[popover],
+    .site-nav__list[popover]:not(:popover-open) {
+      position: static;
+      display: flex;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
   }
 
   .site-search {
@@ -1189,7 +1237,7 @@
 
   .specs {
     display: grid;
-    grid-template-columns: minmax(6rem, max-content) minmax(6rem, max-content);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     column-gap: var(--space-m);
     row-gap: var(--space-xs);
     align-items: baseline;
@@ -1228,6 +1276,10 @@
     min-inline-size: 0;
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  .specs .status {
+    white-space: normal;
   }
 
   /* Таблиця даних. */

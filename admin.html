@@ -20,7 +20,8 @@
     </p>
 
     <nav class="site-nav" aria-label="Основна навігація">
-      <ul class="site-nav__list">
+      <button class="button button--secondary site-nav__toggle" type="button" popovertarget="site-menu">Меню</button>
+      <ul class="site-nav__list" id="site-menu" popover>
         <li><a class="site-nav__link" href="index.html">Каталог фільмів</a></li>
         <li><a class="site-nav__link" href="about.html">Про проєкт</a></li>
       </ul>
@@ -48,7 +49,7 @@
       <p>Натисніть на фільм, щоб редагувати його.</p>
       <p>(На цьому етапі кожне посилання «Редагувати» відкриває одну навчальну форму)</p>
 
-      <div class="table-scroll"></div>
+      <div class="table-scroll">
       <table class="data-table">
         <caption>Список фільмів</caption>
         <thead>
