@@ -8,4 +8,17 @@ export function buildSrcset(id, widths) {
         .map((width) => `${buildImagePath(id, width)} ${width}w`)
         .join(", ");
 }
+export const POSTER_WIDTHS = [480, 720];
+export const WIDE_WIDTHS = [960, 1440];
+export const WIDE_MEDIA = "(width >= 40rem)";
+export const WIDE_SIZES = "(width >= 64rem) 60vw, (width >= 40rem) 90vw, 100vw";
+export const POSTER_SIZES = "100vw";
+export function buildVariantPath(id, variant, width) {
+    return `images/${encodeURIComponent(id)}-${variant}-${width}.webp`;
+}
+export function buildVariantSrcset(id, variant, widths) {
+    return widths
+        .map((width) => `${buildVariantPath(id, variant, width)} ${width}w`)
+        .join(", ");
+}
 //# sourceMappingURL=images.js.map

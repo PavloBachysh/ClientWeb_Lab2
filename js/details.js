@@ -1,5 +1,6 @@
 import { formatCategory, formatDate, formatDuration, formatItemRuntime, formatSeasons, formatWatched, } from "./format.js";
 import { createCard } from "./card.js";
+import { buildVariantPath, buildVariantSrcset, POSTER_SIZES, POSTER_WIDTHS, WIDE_MEDIA, WIDE_SIZES, WIDE_WIDTHS, } from "./images.js";
 export function readItemId(search) {
     const value = new URLSearchParams(search).get("id");
     if (value === null) {
@@ -144,14 +145,32 @@ function createPoster(item) {
     heading.textContent = "Фото";
     const figure = document.createElement("figure");
     const picture = document.createElement("picture");
-    const posterPath = item.image !== "" ? `images/${item.image}` : "";
     const altText = item.imageAlt !== "" ? item.imageAlt : item.title;
+    const wideSource = document.createElement("source");
+    wideSource.media = WIDE_MEDIA;
+    wideSource.type = "image/webp";
+    wideSource.srcset = buildVariantSrcset(item.id, "wide", WIDE_WIDTHS);
+    wideSource.sizes = WIDE_SIZES;
+    wideSource.width = 960;
+    wideSource.height = 540;
+    const posterSource = document.createElement("source");
+    posterSource.type = "image/webp";
+    posterSource.srcset = buildVariantSrcset(item.id, "poster", POSTER_WIDTHS);
+    posterSource.sizes = POSTER_SIZES;
+    posterSource.width = 480;
+    posterSource.height = 720;
     const image = document.createElement("img");
-    image.src = posterPath;
-    image.width = 300;
-    image.height = 450;
+    image.src = buildVariantPath(item.id, "poster", 480);
+    image.width = 480;
+    image.height = 720;
     image.alt = altText;
-    picture.append(image);
+    image.fetchPriority = "high";
+    image.addEventListener("error", () => {
+        wideSource.remove();
+        posterSource.remove();
+        image.src = `images/${item.image}`;
+    }, { once: true });
+    picture.append(wideSource, posterSource, image);
     const caption = document.createElement("figcaption");
     caption.textContent = item.title;
     figure.append(picture, caption);

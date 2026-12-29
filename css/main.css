@@ -1209,13 +1209,12 @@
 
   @media (width >= 40rem) {
     .item {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-areas:
         "title title"
         "toc   toc"
-        "photo plot"
-        "photo specs";
-      grid-template-rows: repeat(5, auto) 1fr;
+        "photo photo"
+        "plot  specs";
       align-items: start;
     }
 
@@ -1248,12 +1247,12 @@
 
   @media (width >= 64rem) {
     .item {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 16rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 16rem);
       grid-template-areas:
         "title title title"
         "toc   toc   toc"
-        "photo plot  ."
-        "photo specs .";
+        "photo photo ."
+        "plot  specs .";
     }
 
     .item > #item-seasons,
@@ -1277,13 +1276,26 @@
     margin-block: 0;
   }
 
-  .item-photo figure {
-    margin: 0;
+  .item-photo picture {
+    display: block;
   }
 
   .item-photo img {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 22rem;
+    block-size: auto;
+    margin-inline: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
     border-radius: var(--radius-m);
-    box-shadow: var(--shadow-card);
+  }
+
+  @media (width >= 40rem) {
+    .item-photo img {
+      max-inline-size: none;
+      aspect-ratio: 16 / 9;
+    }
   }
 
   .specs {
