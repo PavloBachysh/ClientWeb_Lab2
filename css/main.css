@@ -64,42 +64,34 @@
 :root {
     color-scheme: light dark;
 
-    /* Висококонтрастне холодне світле тло та чисті поверхні карток. */
-    --color-bg: #f9f1f7;
-    --color-surface: #ffffff;
+        /* Кольори: перше значення для світлої теми, друге для темної. */
+    --color-bg: light-dark(#f9f1f7, #080e1a);
+    --color-surface: light-dark(#ffffff, #0e182d);
+    --color-text: light-dark(#0e182d, #f4f7fc);
+    --color-text-muted: light-dark(#42526e, #9eb0cc);
+    --color-accent: light-dark(#c47d00, #ffd54f);
+    --color-accent-hover: light-dark(#9e6300, #ffe07d);
+    --color-on-accent: light-dark(#ffffff, #0e182d);
+    --color-border: light-dark(#526480, #2e738e);
+    --color-focus: light-dark(#1d63dc, #64b5f6);
+    --color-error: light-dark(#c92a2a, #ff8787);
+    --color-row: light-dark(#e4eaf3, #162542);
 
-    /* Основний текст (глибокий темно-синій з логотипа) та приглушений текст. */
-    --color-text: #0e182d;
-    --color-text-muted: #42526e;
-
-    /* Насичений золотисто-бурштиновий акцент (контрастний на світлому тлі). */
-    --color-accent: #c47d00;
-    --color-accent-hover: #9e6300;
-    --color-on-accent: #ffffff;
-
-    /* Рамки, фокус, помилки та підкладка для бейджів/рядків. */
-    --color-border: #526480;
-    --color-focus: #1d63dc;
-    --color-error: #c92a2a;
-    --color-row: #e4eaf3;
-
-    /* Шрифти інтерфейсу. */
-    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     /* Шкала відступів. */
     --space-xs: 0.25rem;
     --space-s: 0.5rem;
     --space-m: 1rem;
-    --space-l: 2rem;
+    --space-l: clamp(1rem, 0.5rem + 2.5vw, 2rem);
 
     /* Радіуси заокруглення. */
     --radius-s: 0.5rem;
     --radius-m: 1rem;
     --radius-l: 2rem;
 
-    /* Тіні карток та елементів інтерфейсу. */
-    --shadow-card: 0 6px 20px -4px rgb(14 24 45 / 0.12), 0 2px 6px -1px rgb(14 24 45 / 0.06);
+    --shadow-card:
+      0 6px 20px -4px light-dark(rgb(14 24 45 / 0.12), rgb(0 0 0 / 0.65)),
+      0 2px 6px -1px light-dark(rgb(14 24 45 / 0.06), rgb(0 0 0 / 0.45));
   }
 
   /* Типографіка документа. */
