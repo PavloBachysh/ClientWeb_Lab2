@@ -1118,6 +1118,64 @@
     inline-size: 100%;
   }
 
+  /* Контейнерні запити: картка залежить від ширини колонки, а не вікна. */
+  #menu > .catalog,
+  #item-related {
+    container: cards / inline-size;
+  }
+
+  @container cards (width < 22rem) {
+    .catalog__list .catalog__item {
+      grid-template-rows: none;
+      grid-row: auto;
+    }
+
+    .catalog__list .card {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      grid-template-rows: none;
+      column-gap: var(--space-m);
+      grid-template-areas:
+        "media  title"
+        "media  meta"
+        "media  footer"
+        "full   full"
+        "actions actions";
+      grid-row: auto;
+      align-content: start;
+    }
+
+    .card .card__title {
+      grid-area: title;
+      font-size: 1.0625rem;
+    }
+
+    .card .card__media {
+      grid-area: media;
+      align-self: start;
+    }
+
+    .card .card__top-meta {
+      grid-area: meta;
+    }
+
+    .card .card__description {
+      display: none;
+    }
+
+    .card .card__full-description {
+      grid-area: full;
+    }
+
+    .card .card__footer {
+      grid-area: footer;
+    }
+
+    .card .card__actions {
+      grid-area: actions;
+      margin: 0;
+    }
+  }
+
   /* Сторінка деталей. */
   .toc {
     margin-block-end: 0;
@@ -1165,6 +1223,7 @@
         "toc   toc"
         "photo plot"
         "photo specs";
+      grid-template-rows: repeat(5, auto) 1fr;
       align-items: start;
     }
 
@@ -1212,7 +1271,7 @@
 
     .item > #item-related {
       grid-column: 3;
-      grid-row: 3 / span 3;
+      grid-row: 3 / span 4;
     }
   }
 
