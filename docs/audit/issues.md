@@ -14,3 +14,8 @@
 | 10 | сайт | ручна перевірка | Немає robots.txt і sitemap.xml | SEO | | знайдено |
 | 11 | каталог | ручна перевірка | На сторінці підключено тестовий js/checks.js | Best Practices, продуктивність | | знайдено |
 | 12 | деталі | ручна перевірка | console.log під час завантаження | Best Practices | | знайдено |
+| 13 | деталі | Lighthouse | LCP 6,5 с | LCP, LCP request discovery | | знайдено |
+| 14 | деталі | Lighthouse | CLS 0,456, зсувається підвал | CLS ≤ 0,1 | | знайдено |
+| 15 | каталог, деталі | Lighthouse | Зображення більші, ніж потрібно | Improve image delivery | | знайдено |
+| 16 | усі | Lighthouse | main.css блокує відмалювання | Render-blocking requests | | знайдено |
+| 17 | усі | Lighthouse | Короткий час кешування | Efficient cache lifetimes | | знайдено |
