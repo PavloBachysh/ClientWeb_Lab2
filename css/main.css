@@ -1773,6 +1773,20 @@
     padding-inline-start: var(--space-m);
   }
 
+  #film article.item {
+    min-height: 100vh;
+    align-content: start;
+  }
+
+  #details-status {
+    min-height: 1.6em;
+  }
+
+  .breadcrumbs[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+
 }
 
   .form__field[hidden] {

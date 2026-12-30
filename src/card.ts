@@ -18,6 +18,7 @@ export function createCard(
   item: ItemType,
   template: HTMLTemplateElement,
   pageHref: string,
+  eager = false,
 ): HTMLElement {
   const fragment = document.importNode(template.content, true);
   const card = requireElement(".card", HTMLElement, fragment);
@@ -33,12 +34,15 @@ export function createCard(
   link.textContent = item.title;
 
   const image = requireElement(".card__media img", HTMLImageElement, card);
+  image.loading = eager ? "eager" : "lazy";
+  if (eager) {
+    image.fetchPriority = "high";
+  }
   image.srcset = buildSrcset(item.id, IMAGE_WIDTHS);
   image.sizes = CARD_SIZES;
   image.src = buildImagePath(item.id, 640);
   image.width = 640;
   image.height = 960;
-  image.loading = "lazy";
   image.alt = item.imageAlt;
   image.addEventListener(
     "error",

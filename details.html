@@ -15,6 +15,25 @@
   <meta property="og:image:height" content="630">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="favicon.png" type="image/png">
+  <script>
+    const posterId = new URLSearchParams(location.search).get("id")?.trim();
+    if (posterId) {
+      const base = `images/${encodeURIComponent(posterId)}`;
+      const preload = (media, srcset, sizes) => {
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.media = media;
+        link.imageSrcset = srcset;
+        link.imageSizes = sizes;
+        link.fetchPriority = "high";
+        document.head.append(link);
+      };
+      preload("(width >= 40rem)", `${base}-wide-960.webp 960w, ${base}-wide-1440.webp 1440w`,
+        "(width >= 64rem) 60vw, (width >= 40rem) 90vw, 100vw");
+      preload("(width < 40rem)", `${base}-poster-480.webp 480w, ${base}-poster-720.webp 720w`, "100vw");
+    }
+  </script>
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>

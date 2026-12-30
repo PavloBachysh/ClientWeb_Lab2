@@ -1,7 +1,7 @@
 import { requireElement } from "./dom.js";
 import { buildImagePath, buildSrcset, CARD_SIZES, IMAGE_WIDTHS, } from "./images.js";
 import { buildDetailsUrl, formatCategory, formatDuration, formatItemRuntime, formatWatched, } from "./format.js";
-export function createCard(item, template, pageHref) {
+export function createCard(item, template, pageHref, eager = false) {
     const fragment = document.importNode(template.content, true);
     const card = requireElement(".card", HTMLElement, fragment);
     card.dataset.id = item.id;
@@ -12,12 +12,15 @@ export function createCard(item, template, pageHref) {
     link.href = detailsUrl;
     link.textContent = item.title;
     const image = requireElement(".card__media img", HTMLImageElement, card);
+    image.loading = eager ? "eager" : "lazy";
+    if (eager) {
+        image.fetchPriority = "high";
+    }
     image.srcset = buildSrcset(item.id, IMAGE_WIDTHS);
     image.sizes = CARD_SIZES;
     image.src = buildImagePath(item.id, 640);
     image.width = 640;
     image.height = 960;
-    image.loading = "lazy";
     image.alt = item.imageAlt;
     image.addEventListener("error", () => {
         image.removeAttribute("srcset");
