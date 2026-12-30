@@ -7,7 +7,6 @@ import { createService } from "./create-service.js";
 import { readMockOptions } from "./mock-service.js";
 import { readNotice, showNotice, stripNotice } from "./notice.js";
 import { describeError } from "./load-state.js";
-const startedAt = performance.now();
 const container = requireElement("#film article.item", HTMLElement);
 const crumb = requireElement(".breadcrumbs__list li:last-child [aria-current='page']", HTMLElement);
 const review = requireElement("#item-review", HTMLElement);
@@ -54,7 +53,6 @@ async function showDetails() {
     finally {
         status.textContent = "";
         container.removeAttribute("aria-busy");
-        console.log(`Сторінку деталей завантажено за ${Math.round(performance.now() - startedAt)} мс`);
     }
 }
 void showDetails();
