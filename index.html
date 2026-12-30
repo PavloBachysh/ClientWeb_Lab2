@@ -20,7 +20,8 @@
     </p>
 
     <nav class="site-nav" aria-label="Основна навігація">
-      <ul class="site-nav__list">
+      <button class="button button--secondary site-nav__toggle" type="button" popovertarget="site-menu">Меню</button>
+      <ul class="site-nav__list" id="site-menu" popover>
         <li><a class="site-nav__link" href="index.html" aria-current="page">Каталог фільмів</a></li>
         <li><a class="site-nav__link" href="about.html">Про проєкт</a></li>
       </ul>
@@ -40,7 +41,6 @@
   <main class="page" id="content">
     <section id="menu" aria-labelledby="menu-title">
       <h1 id="menu-title" tabindex="-1">Фільми</h1>
-      <p id="notice" class="notice" role="status" hidden></p>
 
 <form class="filters" id="catalog-filters" action="index.html" method="get">
         <p class="filters__field">
@@ -127,20 +127,24 @@
         </p> -->
       </form>
 
-<p class="catalog__count visually-hidden" role="status"></p>
+      <div class="catalog">
+        <p id="notice" class="notice" role="status" hidden></p>
+        <p class="catalog__count visually-hidden" role="status"></p>
 
-      <div id="catalog-error" class="catalog__state" role="alert" hidden>
-        <p id="catalog-error-message"></p>
-        <button class="button button--secondary" id="catalog-retry" type="button">Спробувати ще раз</button>
+        <div id="catalog-error" class="catalog__state" role="alert" hidden>
+          <p id="catalog-error-message"></p>
+          <button class="button button--secondary" id="catalog-retry" type="button">Спробувати ще раз</button>
+        </div>
+
+        <div id="catalog-empty" class="catalog__state" hidden>
+          <p id="catalog-empty-message"></p>
+          <button class="button button--secondary" id="catalog-empty-reset" type="reset" form="catalog-filters">Скинути фільтри</button>
+        </div>
+
+        <ul class="catalog__list"></ul>
+        <nav id="pagination" class="pagination" aria-label="Сторінки каталогу" hidden></nav>
       </div>
 
-      <div id="catalog-empty" class="catalog__state" hidden>
-        <p id="catalog-empty-message"></p>
-        <button class="button button--secondary" id="catalog-empty-reset" type="reset" form="catalog-filters">Скинути фільтри</button>
-      </div>
-
-      <ul class="catalog__list"></ul>
-      <nav id="pagination" class="pagination" aria-label="Сторінки каталогу" hidden></nav>
       <template id="card-template">
         <li class="catalog__item">
           <article class="card">

@@ -1,5 +1,11 @@
 import { requireElement } from "./dom.js";
 import {
+  buildImagePath,
+  buildSrcset,
+  CARD_SIZES,
+  IMAGE_WIDTHS,
+} from "./images.js";
+import {
   buildDetailsUrl,
   formatCategory,
   formatDuration,
@@ -27,8 +33,22 @@ export function createCard(
   link.textContent = item.title;
 
   const image = requireElement(".card__media img", HTMLImageElement, card);
-  image.src = `images/${item.image}`;
+  image.srcset = buildSrcset(item.id, IMAGE_WIDTHS);
+  image.sizes = CARD_SIZES;
+  image.src = buildImagePath(item.id, 640);
+  image.width = 640;
+  image.height = 960;
+  image.loading = "lazy";
   image.alt = item.imageAlt;
+  image.addEventListener(
+    "error",
+    () => {
+      image.removeAttribute("srcset");
+      image.removeAttribute("sizes");
+      image.src = `images/${item.image}`;
+    },
+    { once: true },
+  );
 
   requireElement(".card__genre", HTMLParagraphElement, card).textContent =
     formatCategory(item.category);

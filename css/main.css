@@ -6,6 +6,21 @@
    Скидання блокової моделі та полів форми, без оформлення компонентів.
    ========================================================================== */
 
+
+/* Точки перелому (за вмістом, у rem):
+ * - 40rem (640px за базового 16px): на вузьких екранах (320px) шапка розпадається на стовпчик,
+ *   а форма пошуку й навігація переносяться; від 40rem логотип і меню стають в один рядок,
+ *   а чипи жанрів у фільтрах (`.chips`) компактніше складаються в кілька рядів.
+ * - 64rem (1024px за базового 16px): лічильник «У вибраному» і форма пошуку стабільно
+ *   утримуються в одному ряду шапки, поля фільтрів стають ширшими, а сітка каталогу
+ *   (`.catalog__list`) впевнено тримає 3 колонки карток (окремої бічної панелі фільтрів немає).
+ *   index.html - все добре, 320пх
+ *   details.html - багато елементів виходять за рамки, 427пх
+ *   about.html - медіаконтент виходить за рамки, 392пх
+ *   admin.html - заголовок, таблиця з фільмами виходять за рамки, 601пх
+ *   admin-edit.html - все добре, 320пх
+ */
+
 @layer reset {
   *,
   *::before,
@@ -17,9 +32,15 @@
     margin: 0;
   }
 
-  img {
+  img,
+  video {
     max-inline-size: 100%;
     block-size: auto;
+  }
+
+  pre {
+    max-inline-size: 100%;
+    overflow-x: auto;
   }
 
   button,
@@ -39,45 +60,38 @@
    ========================================================================== */
 
 @layer base {
+
 :root {
     color-scheme: light dark;
 
-    /* Висококонтрастне холодне світле тло та чисті поверхні карток. */
-    --color-bg: #f9f1f7;
-    --color-surface: #ffffff;
+        /* Кольори: перше значення для світлої теми, друге для темної. */
+    --color-bg: light-dark(#f9f1f7, #080e1a);
+    --color-surface: light-dark(#ffffff, #0e182d);
+    --color-text: light-dark(#0e182d, #f4f7fc);
+    --color-text-muted: light-dark(#42526e, #9eb0cc);
+    --color-accent: light-dark(#c47d00, #ffd54f);
+    --color-accent-hover: light-dark(#9e6300, #ffe07d);
+    --color-on-accent: light-dark(#ffffff, #0e182d);
+    --color-border: light-dark(#526480, #2e738e);
+    --color-focus: light-dark(#1d63dc, #64b5f6);
+    --color-error: light-dark(#c92a2a, #ff8787);
+    --color-row: light-dark(#e4eaf3, #162542);
 
-    /* Основний текст (глибокий темно-синій з логотипа) та приглушений текст. */
-    --color-text: #0e182d;
-    --color-text-muted: #42526e;
-
-    /* Насичений золотисто-бурштиновий акцент (контрастний на світлому тлі). */
-    --color-accent: #c47d00;
-    --color-accent-hover: #9e6300;
-    --color-on-accent: #ffffff;
-
-    /* Рамки, фокус, помилки та підкладка для бейджів/рядків. */
-    --color-border: #526480;
-    --color-focus: #1d63dc;
-    --color-error: #c92a2a;
-    --color-row: #e4eaf3;
-
-    /* Шрифти інтерфейсу. */
-    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     /* Шкала відступів. */
     --space-xs: 0.25rem;
     --space-s: 0.5rem;
     --space-m: 1rem;
-    --space-l: 2rem;
+    --space-l: clamp(1rem, 0.5rem + 2.5vw, 2rem);
 
     /* Радіуси заокруглення. */
     --radius-s: 0.5rem;
     --radius-m: 1rem;
     --radius-l: 2rem;
 
-    /* Тіні карток та елементів інтерфейсу. */
-    --shadow-card: 0 6px 20px -4px rgb(14 24 45 / 0.12), 0 2px 6px -1px rgb(14 24 45 / 0.06);
+    --shadow-card:
+      0 6px 20px -4px light-dark(rgb(14 24 45 / 0.12), rgb(0 0 0 / 0.65)),
+      0 2px 6px -1px light-dark(rgb(14 24 45 / 0.06), rgb(0 0 0 / 0.45));
   }
 
   /* Типографіка документа. */
@@ -103,9 +117,11 @@
   }
 
   h1 {
-    font-size: 2.25rem;
+    font-size: clamp(1.5rem, 1.1rem + 2.5vw, 2.5rem);
     margin-block: 0 var(--space-m);
+    overflow-wrap: break-word;
   }
+
 
   h2 {
     font-size: 1.625rem;
@@ -132,8 +148,10 @@
     color: var(--color-accent);
   }
 
-  a:hover {
-    color: var(--color-accent-hover);
+  @media (hover: hover) {
+    a:hover {
+      color: var(--color-accent-hover);
+    }
   }
 
   :focus-visible {
@@ -207,6 +225,58 @@
    ========================================================================== */
 
 @layer components {
+
+  .seasons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .seasons__item {
+    container: season / inline-size;
+  }
+
+  .season {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+
+  .season__title {
+    margin: 0;
+    font-size: clamp(1.05rem, 0.95rem + 1.5cqi, 1.35rem);
+  }
+
+  .season__year,
+  .season__episodes {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  @container season (width >= 18rem) {
+    .season {
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+    }
+
+    .season__title {
+      grid-column: 1;
+    }
+
+    .season__year {
+      grid-column: 2;
+    }
+
+    .season__episodes {
+      grid-column: 1 / -1;
+    }
+  }
 
     .notice {
     margin-block: var(--space-s);
@@ -295,13 +365,25 @@
     white-space: nowrap;
   }
 
+  .site-header__logo:visited {
+    color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .site-header__logo:hover {
+      color: var(--color-text);
+    }
+  }
+
   .site-header__logo img {
     border-radius: var(--radius-s);
     transition: transform 0.25s ease;
   }
 
-  .site-header__logo:hover img {
-    transform: scale(1.08) rotate(-4deg);
+  @media (hover: hover) {
+    .site-header__logo:hover img {
+      transform: scale(1.08) rotate(-4deg);
+    }
   }
 
   .site-header__logo:hover,
@@ -335,9 +417,11 @@
     transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .site-nav__link:hover,
-  .site-footer__link:hover {
-    background: var(--color-row);
+  @media (hover: hover) {
+    .site-nav__link:hover,
+    .site-footer__link:hover {
+      background: var(--color-row);
+    }
   }
 
   .site-nav__link[aria-current="page"],
@@ -348,10 +432,54 @@
     box-shadow: 0 2px 8px rgb(194 65 23 / 0.3);
   }
 
-  .site-nav__link[aria-current="page"]:hover,
-  .site-footer__link[aria-current="page"]:hover {
-    background: var(--color-accent-hover);
-    color: var(--color-on-accent);
+  @media (hover: hover) {
+    .site-nav__link[aria-current="page"]:hover,
+    .site-footer__link[aria-current="page"]:hover {
+      background: var(--color-accent-hover);
+      color: var(--color-on-accent);
+    }
+  }
+
+  /* Навігація: на вузьких екранах popover, від 40rem рядок посилань. */
+  .site-nav__list[popover] {
+    position: fixed;
+    inset: auto var(--space-m) var(--space-m);
+    inline-size: auto;
+    margin: 0;
+    padding: var(--space-m);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-card);
+  }
+
+  .site-nav__list[popover]:popover-open {
+    display: grid;
+  }
+
+  .site-nav__list[popover]:not(:popover-open) {
+    display: none;
+  }
+
+  .site-nav__list[popover]::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  @media (width >= 40rem) {
+    .site-nav .site-nav__toggle {
+      display: none;
+    }
+
+    .site-nav__list[popover],
+    .site-nav__list[popover]:not(:popover-open) {
+      position: static;
+      display: flex;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
   }
 
   .site-search {
@@ -426,11 +554,13 @@
     box-shadow: 0 2px 8px rgb(194 65 23 / 0.25);
   }
 
-  .button--primary:hover {
-    border-color: var(--color-accent-hover);
-    background: var(--color-accent-hover);
-    color: var(--color-on-accent);
-    box-shadow: 0 4px 12px rgb(194 65 23 / 0.35);
+  @media (hover: hover) {
+    .button--primary:hover {
+      border-color: var(--color-accent-hover);
+      background: var(--color-accent-hover);
+      color: var(--color-on-accent);
+      box-shadow: 0 4px 12px rgb(194 65 23 / 0.35);
+    }
   }
 
   .button--primary:visited {
@@ -443,10 +573,12 @@
     color: var(--color-text);
   }
 
-  .button--secondary:hover,
-  .button--secondary:visited:hover {
-    background: var(--color-row);
-    color: var(--color-text);
+  @media (hover: hover) {
+    .button--secondary:hover,
+    .button--secondary:visited:hover {
+      background: var(--color-row);
+      color: var(--color-text);
+    }
   }
 
   .button--secondary:visited {
@@ -540,6 +672,55 @@
     text-decoration: none;
   }
 
+  /* Каталог: mobile first, один стовпець. */
+  #menu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "filters"
+      "results";
+    gap: var(--space-l);
+  }
+
+  #menu > h1 {
+    grid-area: title;
+  }
+
+  #menu > .filters {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  #menu > .filters > * {
+    flex: 0 0 auto; 
+  }
+
+  #menu > .catalog {
+    grid-area: results;
+    min-inline-size: 0;
+  }
+
+  @media (width >= 64rem) {
+    #menu {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      grid-template-areas:
+        "title   title"
+        "filters results";
+      align-items: start;
+    }
+
+    #menu > .filters {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    #menu > .filters > * {
+      flex: 0 0 auto;
+    }
+  }
+
   /* Панель фільтрів та чипи-жанри. */
   .filters {
     display: flex;
@@ -610,6 +791,19 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-s);
+    overflow-x: auto;
+    padding-block-end: var(--space-xs);
+  }
+
+  .chips > * {
+    flex: 0 0 auto;
+  }
+
+  @media (width >= 40rem) {
+    .chips {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
   }
 
   .chip {
@@ -628,10 +822,12 @@
     transition: all 0.2s ease;
   }
 
-  .chip:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    background: var(--color-row);
+  @media (hover: hover) {
+    .chip:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: var(--color-row);
+    }
   }
 
   .chip__input {
@@ -650,10 +846,12 @@
     color: var(--color-on-accent);
   }
 
-  .chip:has(.chip__input:checked):hover {
-    border-color: var(--color-accent-hover);
-    background: var(--color-accent-hover);
-    color: var(--color-on-accent);
+  @media (hover: hover) {
+    .chip:has(.chip__input:checked):hover {
+      border-color: var(--color-accent-hover);
+      background: var(--color-accent-hover);
+      color: var(--color-on-accent);
+    }
   }
 
   .chip:has(.chip__input:focus-visible) {
@@ -742,6 +940,17 @@
     font-weight: 700;
   }
 
+  @media (pointer: coarse) {
+    .chip,
+    .button,
+    .site-nav__link,
+    .card__footer button,
+    .pagination__list a,
+    .pagination__list [aria-current="page"] {
+      min-block-size: 2.75rem;
+    }
+  }
+
   dialog {
     max-inline-size: min(28rem, 90vw);
     padding: var(--space-l);
@@ -759,13 +968,15 @@
     pointer-events: none;
   }
 
-  .card--skeleton:hover {
-    transform: none;
-    box-shadow: var(--shadow-card);
+  @media (hover: hover) {
+    .card--skeleton:hover {
+      transform: none;
+      box-shadow: var(--shadow-card);
+    }
   }
 
   .card--skeleton .card__media {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 2 / 3;
     background: var(--color-border);
   }
 
@@ -836,9 +1047,11 @@
     pointer-events: none;
   }
 
-  .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.35), 0 4px 10px -2px rgb(0 0 0 / 0.2);
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.35), 0 4px 10px -2px rgb(0 0 0 / 0.2);
+    }
   }
 
   /* Візуальний акцент для переглянутого фільму. */
@@ -860,9 +1073,11 @@
     transition: color 0.15s ease;
   }
 
-  .card__title-link:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
+  @media (hover: hover) {
+    .card__title-link:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
   }
 
   .card__media {
@@ -881,8 +1096,10 @@
     transition: transform 0.3s ease;
   }
 
-  .card:hover .card__media img {
-    transform: scale(1.04);
+  @media (hover: hover) {
+    .card:hover .card__media img {
+      transform: scale(1.04);
+    }
   }
 
   .card__top-meta {
@@ -995,6 +1212,64 @@
     inline-size: 100%;
   }
 
+  /* Контейнерні запити: картка залежить від ширини колонки, а не вікна. */
+  #menu > .catalog,
+  #item-related {
+    container: cards / inline-size;
+  }
+
+  @container cards (width < 22rem) {
+    .catalog__list .catalog__item {
+      grid-template-rows: none;
+      grid-row: auto;
+    }
+
+    .catalog__list .card {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      grid-template-rows: none;
+      column-gap: var(--space-m);
+      grid-template-areas:
+        "media  title"
+        "media  meta"
+        "media  footer"
+        "full   full"
+        "actions actions";
+      grid-row: auto;
+      align-content: start;
+    }
+
+    .card .card__title {
+      grid-area: title;
+      font-size: 1.0625rem;
+    }
+
+    .card .card__media {
+      grid-area: media;
+      align-self: start;
+    }
+
+    .card .card__top-meta {
+      grid-area: meta;
+    }
+
+    .card .card__description {
+      display: none;
+    }
+
+    .card .card__full-description {
+      grid-area: full;
+    }
+
+    .card .card__footer {
+      grid-area: footer;
+    }
+
+    .card .card__actions {
+      grid-area: actions;
+      margin: 0;
+    }
+  }
+
   /* Сторінка деталей. */
   .toc {
     margin-block-end: 0;
@@ -1019,11 +1294,10 @@
     list-style: none;
   }
 
+  /* Деталі: mobile first, один стовпець у порядку розмітки. */
   .item {
     display: grid;
-    /* grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); */
-    grid-template-columns: 1fr 2fr;
-    /* gap: var(--space-l); */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-l);
   }
 
@@ -1031,11 +1305,67 @@
     display: contents;
   }
 
-  .item > h1,
-  .item > .toc,
-  .item > section,
-  .item > p {
-    grid-column: 1 / -1;
+  .item > * {
+    min-inline-size: 0;
+  }
+
+  @media (width >= 40rem) {
+    .item {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "title title"
+        "toc   toc"
+        "photo photo"
+        "plot  specs";
+      align-items: start;
+    }
+
+    .item > h1 {
+      grid-area: title;
+    }
+
+    .item > .toc {
+      grid-area: toc;
+    }
+
+    #item-photo {
+      grid-area: photo;
+    }
+
+    #item-short-plot {
+      grid-area: plot;
+    }
+
+    #item-description {
+      grid-area: specs;
+    }
+
+    .item > #item-seasons,
+    .item > #item-reviews,
+    .item > #item-related {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .item {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 16rem);
+      grid-template-areas:
+        "title title title"
+        "toc   toc   toc"
+        "photo photo ."
+        "plot  specs .";
+    }
+
+    .item > #item-seasons,
+    .item > #item-reviews {
+      grid-column: 1 / 3;
+    }
+
+    .item > #item-related {
+      grid-column: 3;
+      grid-row: 3 / span 4;
+    }
   }
 
 
@@ -1048,18 +1378,31 @@
     margin-block: 0;
   }
 
-  .item-photo figure {
-    margin: 0;
+  .item-photo picture {
+    display: block;
   }
 
   .item-photo img {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 22rem;
+    block-size: auto;
+    margin-inline: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
     border-radius: var(--radius-m);
-    box-shadow: var(--shadow-card);
+  }
+
+  @media (width >= 40rem) {
+    .item-photo img {
+      max-inline-size: none;
+      aspect-ratio: 16 / 9;
+    }
   }
 
   .specs {
     display: grid;
-    grid-template-columns: minmax(6rem, max-content) minmax(6rem, max-content);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     column-gap: var(--space-m);
     row-gap: var(--space-xs);
     align-items: baseline;
@@ -1100,6 +1443,10 @@
     overflow-wrap: anywhere;
   }
 
+  .specs .status {
+    white-space: normal;
+  }
+
   /* Таблиця даних. */
   .data-table {
     border: 1px solid var(--color-border);
@@ -1107,6 +1454,8 @@
     overflow: hidden;
     background: var(--color-surface);
     box-shadow: var(--shadow-card);
+    inline-size: 100%;
+    min-inline-size: 32rem;
   }
 
   .data-table thead th {
@@ -1121,8 +1470,10 @@
     background: var(--color-row);
   }
 
-  .data-table tbody tr:hover {
-    background: var(--color-row);
+  @media (hover: hover) {
+    .data-table tbody tr:hover {
+      background: var(--color-row);
+    }
   }
 
   .data-table__number {
@@ -1135,6 +1486,12 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-s);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border-radius: var(--radius-m);
   }
 
   /* Часті запитання. Власний маркер summary через ::before. */
@@ -1193,9 +1550,13 @@
   .video-figure {
     margin-inline: 0;
     max-inline-size: 40rem;
+    min-inline-size: 0;
   }
 
   .video-figure video {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 9 / 16;
     border-radius: var(--radius-m);
     background: var(--color-text);
     box-shadow: var(--shadow-card);
@@ -1317,6 +1678,7 @@
 
   .form__field--choice {
     flex-direction: row;
+    flex-wrap: wrap;
   }
 
   .form__field--choice .form__label {
@@ -1325,7 +1687,6 @@
     gap: var(--space-s);
     font-weight: 500;
     cursor: pointer;
-    white-space: nowrap;
   }
 
   .form__actions {
@@ -1411,6 +1772,7 @@
     margin: 0;
     padding-inline-start: var(--space-m);
   }
+
 }
 
   .form__field[hidden] {

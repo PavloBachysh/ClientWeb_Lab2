@@ -10,6 +10,15 @@ import { createCard } from "./card.js";
 import type { DetailsData } from "./details-loader.js";
 import type { ItemType, Season } from "./types/item.js";
 import type { Review } from "./types/review.js";
+import {
+  buildVariantPath,
+  buildVariantSrcset,
+  POSTER_SIZES,
+  POSTER_WIDTHS,
+  WIDE_MEDIA,
+  WIDE_SIZES,
+  WIDE_WIDTHS,
+} from "./images.js";
 
 export function readItemId(search: string): string | null {
   const value = new URLSearchParams(search).get("id");
@@ -217,16 +226,40 @@ function createPoster(item: ItemType): HTMLElement {
   const figure = document.createElement("figure");
   const picture = document.createElement("picture");
 
-  const posterPath = item.image !== "" ? `images/${item.image}` : "";
   const altText = item.imageAlt !== "" ? item.imageAlt : item.title;
 
-  const image = document.createElement("img");
-  image.src = posterPath;
-  image.width = 300;
-  image.height = 450;
-  image.alt = altText;
+  const wideSource = document.createElement("source");
+  wideSource.media = WIDE_MEDIA;
+  wideSource.type = "image/webp";
+  wideSource.srcset = buildVariantSrcset(item.id, "wide", WIDE_WIDTHS);
+  wideSource.sizes = WIDE_SIZES;
+  wideSource.width = 960;
+  wideSource.height = 540;
 
-  picture.append(image);
+  const posterSource = document.createElement("source");
+  posterSource.type = "image/webp";
+  posterSource.srcset = buildVariantSrcset(item.id, "poster", POSTER_WIDTHS);
+  posterSource.sizes = POSTER_SIZES;
+  posterSource.width = 480;
+  posterSource.height = 720;
+
+  const image = document.createElement("img");
+  image.src = buildVariantPath(item.id, "poster", 480);
+  image.width = 480;
+  image.height = 720;
+  image.alt = altText;
+  image.fetchPriority = "high";
+  image.addEventListener(
+    "error",
+    () => {
+      wideSource.remove();
+      posterSource.remove();
+      image.src = `images/${item.image}`;
+    },
+    { once: true },
+  );
+
+  picture.append(wideSource, posterSource, image);
 
   const caption = document.createElement("figcaption");
   caption.textContent = item.title;
@@ -389,65 +422,39 @@ function createSeasonsTable(seasons: readonly Season[]): HTMLElement {
   heading.id = "item-seasons-title";
   heading.textContent = "Сезони та випуски";
 
-  const table = document.createElement("table");
-  table.className = "data-table";
+  const list = document.createElement("ul");
+  list.className = "seasons";
 
-  const caption = document.createElement("caption");
-  caption.textContent = "Сезони та випуски";
-
-  const head = document.createElement("thead");
-  const headRow = document.createElement("tr");
-  const headers: ReadonlyArray<readonly [string, boolean]> = [
-    ["Сезон/Випуск", false],
-    ["Рік", true],
-    ["Кількість епізодів", true],
-  ];
-
-  headers.forEach(([label, isNumeric], index) => {
-    const cell = document.createElement("th");
-    cell.scope = "col";
-    cell.textContent = label;
-    if (index > 0 || isNumeric) {
-      if (index > 0) {
-        cell.className = "data-table__number";
-      }
-    }
-    headRow.append(cell);
-  });
-  head.append(headRow);
-
-  const body = document.createElement("tbody");
   for (const season of seasons) {
-    body.append(createSeasonRow(season));
+    list.append(createSeasonCard(season));
   }
 
-  table.append(caption, head, body);
-  section.append(heading, table);
+  section.append(heading, list);
   return section;
 }
 
-function createSeasonRow(season: Season): HTMLTableRowElement {
-  const row = document.createElement("tr");
+function createSeasonCard(season: Season): HTMLLIElement {
+  const item = document.createElement("li");
+  item.className = "seasons__item";
 
-  const name = document.createElement("th");
-  name.scope = "row";
-  name.textContent = season.title;
+  const card = document.createElement("article");
+  card.className = "season";
 
-  const yearCell = document.createElement("td");
-  yearCell.className = "data-table__number";
-  yearCell.append(dataValue(String(season.year), String(season.year)));
+  const title = document.createElement("h3");
+  title.className = "season__title";
+  title.textContent = season.title;
 
-  const lengthCell = document.createElement("td");
-  lengthCell.className = "data-table__number";
-  lengthCell.append(
-    dataValue(
-      String(season.episodesCount),
-      formatSeasons(season.episodesCount),
-    ),
-  );
+  const year = document.createElement("p");
+  year.className = "season__year";
+  year.textContent = `${season.year} рік`;
 
-  row.append(name, yearCell, lengthCell);
-  return row;
+  const episodes = document.createElement("p");
+  episodes.className = "season__episodes";
+  episodes.textContent = formatSeasons(season.episodesCount);
+
+  card.append(title, year, episodes);
+  item.append(card);
+  return item;
 }
 
 function createPair(term: string, value: HTMLElement): HTMLDivElement {
