@@ -12,9 +12,9 @@
 | 8 | деталі | ручна перевірка | description завжди про «Dumb and Dumber» | метадані сторінки деталей | | знайдено |
 | 9 | каталог, деталі | ручна перевірка | Немає JSON-LD | schema.org | | знайдено |
 | 10 | сайт | ручна перевірка | Немає robots.txt і sitemap.xml | SEO | Додано robots.txt і sitemap.xml | знайдено |
-| 11 | каталог | ручна перевірка | На сторінці підключено тестовий js/checks.js | Best Practices, продуктивність | | знайдено |
-| 12 | деталі | ручна перевірка | console.log під час завантаження | Best Practices | | знайдено |
-| 13 | деталі | Lighthouse | LCP 6,5 с | LCP, LCP request discovery | | знайдено |
+| 11 | каталог | ручна перевірка | На сторінці підключено тестовий js/checks.js | Best Practices, продуктивність | Прибрано підключення checks.js | знайдено |
+| 12 | деталі | ручна перевірка | console.log під час завантаження | Best Practices | Прибрано console.log | знайдено |
+| 13 | деталі | Lighthouse | LCP 6,5 с | LCP, LCP request discovery | Додано preload постера; LCP 3,5 с, бо постер малюється після JavaScript і запитів до API | знайдено |
 | 14 | деталі | Lighthouse | CLS 0,456, зсувається підвал | CLS ≤ 0,1 | | знайдено |
 | 15 | каталог, деталі | Lighthouse | Зображення більші, ніж потрібно | Improve image delivery | | знайдено |
 | 16 | усі | Lighthouse | main.css блокує відмалювання | Render-blocking requests | Єдиний файл main.css потрібен для першого відмалювання, залишено | знайдено |
