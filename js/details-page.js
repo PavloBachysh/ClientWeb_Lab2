@@ -33,7 +33,10 @@ async function showDetails() {
     }
     status.textContent = "Завантаження…";
     container.setAttribute("aria-busy", "true");
-    container.replaceChildren();
+    const heading = document.createElement("h1");
+    heading.id = "item-title";
+    heading.textContent = "Фільм";
+    container.replaceChildren(heading);
     review.hidden = true;
     try {
         const data = await loadDetails(service, id);
