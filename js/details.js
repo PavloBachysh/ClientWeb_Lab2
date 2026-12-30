@@ -292,56 +292,31 @@ function createSeasonsTable(seasons) {
     const heading = document.createElement("h2");
     heading.id = "item-seasons-title";
     heading.textContent = "Сезони та випуски";
-    const table = document.createElement("table");
-    table.className = "data-table";
-    const caption = document.createElement("caption");
-    caption.textContent = "Сезони та випуски";
-    const head = document.createElement("thead");
-    const headRow = document.createElement("tr");
-    const headers = [
-        ["Сезон/Випуск", false],
-        ["Рік", true],
-        ["Кількість епізодів", true],
-    ];
-    headers.forEach(([label, isNumeric], index) => {
-        const cell = document.createElement("th");
-        cell.scope = "col";
-        cell.textContent = label;
-        if (index > 0 || isNumeric) {
-            if (index > 0) {
-                cell.className = "data-table__number";
-            }
-        }
-        headRow.append(cell);
-    });
-    head.append(headRow);
-    const body = document.createElement("tbody");
+    const list = document.createElement("ul");
+    list.className = "seasons";
     for (const season of seasons) {
-        body.append(createSeasonRow(season));
+        list.append(createSeasonCard(season));
     }
-    table.append(caption, head, body);
-    const wrapper = document.createElement("div");
-    wrapper.className = "table-scroll";
-    wrapper.tabIndex = 0;
-    wrapper.setAttribute("role", "region");
-    wrapper.setAttribute("aria-label", "Сезони та випуски");
-    wrapper.append(table);
-    section.append(heading, wrapper);
+    section.append(heading, list);
     return section;
 }
-function createSeasonRow(season) {
-    const row = document.createElement("tr");
-    const name = document.createElement("th");
-    name.scope = "row";
-    name.textContent = season.title;
-    const yearCell = document.createElement("td");
-    yearCell.className = "data-table__number";
-    yearCell.append(dataValue(String(season.year), String(season.year)));
-    const lengthCell = document.createElement("td");
-    lengthCell.className = "data-table__number";
-    lengthCell.append(dataValue(String(season.episodesCount), formatSeasons(season.episodesCount)));
-    row.append(name, yearCell, lengthCell);
-    return row;
+function createSeasonCard(season) {
+    const item = document.createElement("li");
+    item.className = "seasons__item";
+    const card = document.createElement("article");
+    card.className = "season";
+    const title = document.createElement("h3");
+    title.className = "season__title";
+    title.textContent = season.title;
+    const year = document.createElement("p");
+    year.className = "season__year";
+    year.textContent = `${season.year} рік`;
+    const episodes = document.createElement("p");
+    episodes.className = "season__episodes";
+    episodes.textContent = formatSeasons(season.episodesCount);
+    card.append(title, year, episodes);
+    item.append(card);
+    return item;
 }
 function createPair(term, value) {
     const pair = document.createElement("div");
