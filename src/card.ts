@@ -101,6 +101,9 @@ export function createCard(
     card,
   );
   detailsLink.href = detailsUrl;
+  const kind = item.type === "film" ? "фільм" : "серіал";
+  detailsLink.textContent = `Детальніше про ${kind}`;
+  detailsLink.setAttribute("aria-label", `Детальніше про ${kind} «${item.title}»`);
 
   return card;
 }

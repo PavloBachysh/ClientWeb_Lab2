@@ -52,6 +52,9 @@ export function createCard(item, template, pageHref, eager = false) {
     status.textContent = formatWatched(item.watched);
     const detailsLink = requireElement(".card__details-link", HTMLAnchorElement, card);
     detailsLink.href = detailsUrl;
+    const kind = item.type === "film" ? "фільм" : "серіал";
+    detailsLink.textContent = `Детальніше про ${kind}`;
+    detailsLink.setAttribute("aria-label", `Детальніше про ${kind} «${item.title}»`);
     return card;
 }
 // import {
