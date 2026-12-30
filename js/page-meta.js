@@ -1,4 +1,4 @@
-const SITE_URL = "https://pavlobachysh.github.io/ClientWeb_Lab2";
+export const SITE_URL = "https://pavlobachysh.github.io/ClientWeb_Lab2";
 export function updatePageMeta(item) {
     if (item === null) {
         document.title = "Фільм не знайдено — Фільми";

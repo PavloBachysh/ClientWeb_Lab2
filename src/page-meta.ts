@@ -1,6 +1,6 @@
 import type { Item } from "./types/item.js";
 
-const SITE_URL = "https://pavlobachysh.github.io/ClientWeb_Lab2";
+export const SITE_URL = "https://pavlobachysh.github.io/ClientWeb_Lab2";
 
 export function updatePageMeta(item: Item | null): void {
   if (item === null) {

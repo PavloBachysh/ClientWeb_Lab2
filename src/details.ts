@@ -20,6 +20,8 @@ import {
   WIDE_WIDTHS,
 } from "./images.js";
 import { updatePageMeta } from "./page-meta.js";
+import { applyItemJsonLd } from "./structured-data.js";
+
 
 export function readItemId(search: string): string | null {
   const value = new URLSearchParams(search).get("id");
@@ -51,6 +53,7 @@ export function renderDetails(
   }
 
   updatePageMeta(item);
+  applyItemJsonLd(item);
 
   const breadcrumbs = crumb?.closest(".breadcrumbs") ?? null;
   const categoryLink =
