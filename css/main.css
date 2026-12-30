@@ -69,8 +69,8 @@
     --color-surface: light-dark(#ffffff, #0e182d);
     --color-text: light-dark(#0e182d, #f4f7fc);
     --color-text-muted: light-dark(#42526e, #9eb0cc);
-    --color-accent: light-dark(#c47d00, #ffd54f);
-    --color-accent-hover: light-dark(#9e6300, #ffe07d);
+    --color-accent: light-dark(#8f5b00, #ffd54f);
+    --color-accent-hover: light-dark(#6b4400, #ffe07d);
     --color-on-accent: light-dark(#ffffff, #0e182d);
     --color-border: light-dark(#526480, #2e738e);
     --color-focus: light-dark(#1d63dc, #64b5f6);
@@ -1771,6 +1771,20 @@
   .form-errors__list {
     margin: 0;
     padding-inline-start: var(--space-m);
+  }
+
+  #film article.item {
+    min-height: 100vh;
+    align-content: start;
+  }
+
+  #details-status {
+    min-height: 1.6em;
+  }
+
+  .breadcrumbs[hidden] {
+    display: block;
+    visibility: hidden;
   }
 
 }

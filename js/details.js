@@ -1,6 +1,8 @@
 import { formatCategory, formatDate, formatDuration, formatItemRuntime, formatSeasons, formatWatched, } from "./format.js";
 import { createCard } from "./card.js";
 import { buildVariantPath, buildVariantSrcset, POSTER_SIZES, POSTER_WIDTHS, WIDE_MEDIA, WIDE_SIZES, WIDE_WIDTHS, } from "./images.js";
+import { updatePageMeta } from "./page-meta.js";
+import { applyItemJsonLd } from "./structured-data.js";
 export function readItemId(search) {
     const value = new URLSearchParams(search).get("id");
     if (value === null) {
@@ -15,8 +17,8 @@ export function renderDetails(article, crumb, review, state, template, onRetry) 
     if (review !== null) {
         review.hidden = !found;
     }
-    document.title =
-        item !== null ? `${item.title} — Фільми` : "Фільм не знайдено — Фільми";
+    updatePageMeta(item);
+    applyItemJsonLd(item);
     const breadcrumbs = crumb?.closest(".breadcrumbs") ?? null;
     const categoryLink = breadcrumbs?.querySelector(".breadcrumbs__item:first-child a") ?? null;
     if (breadcrumbs instanceof HTMLElement) {

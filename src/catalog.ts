@@ -39,11 +39,11 @@ export function renderCatalog(
     return 0;
   }
 
-  const cards = items.map((item) => {
+  const cards = items.map((item, index) => {
     const entry = document.createElement("li");
     entry.className = "catalog__item";
 
-    const card = createCard(item, template, pageHref);
+    const card = createCard(item, template, pageHref, index < 2);
     const titleLink = requireElement(".card__title-link", HTMLAnchorElement, card);
     titleLink.replaceChildren(...createHighlightedText(item.title, query));
 

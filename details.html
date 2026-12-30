@@ -2,19 +2,47 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <title>Film details | by Bachysh</title>
+  <title>Сторінка фільму — Фільми</title>
+  <meta name="description" content="Сторінка фільму або серіалу: постер, сюжет, характеристики та відгуки.">
+  <link rel="canonical" href="https://pavlobachysh.github.io/ClientWeb_Lab2/details.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:title" content="Сторінка фільму — Фільми">
+  <meta property="og:description" content="Постер, сюжет, характеристики та відгуки.">
+  <meta property="og:url" content="https://pavlobachysh.github.io/ClientWeb_Lab2/details.html">
+  <meta property="og:image" content="https://pavlobachysh.github.io/ClientWeb_Lab2/images/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Деталі про фільм 'Dumb and Dumber'.">
-  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <script>
+    const posterId = new URLSearchParams(location.search).get("id")?.trim();
+    if (posterId) {
+      const base = `images/${encodeURIComponent(posterId)}`;
+      const preload = (media, srcset, sizes) => {
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.media = media;
+        link.imageSrcset = srcset;
+        link.imageSizes = sizes;
+        link.fetchPriority = "high";
+        document.head.append(link);
+      };
+      preload("(width >= 40rem)", `${base}-wide-960.webp 960w, ${base}-wide-1440.webp 1440w`,
+        "(width >= 64rem) 60vw, (width >= 40rem) 90vw, 100vw");
+      preload("(width < 40rem)", `${base}-poster-480.webp 480w, ${base}-poster-720.webp 720w`, "100vw");
+    }
+  </script>
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
-  <a class="skip-link" href="#content">Перейти до вмісту</a>
+  <a class="skip-link" href="#content">Перейти до змісту</a>
 
   <header class="site-header">
     <p class="site-header__brand">
       <a class="site-header__logo" href="index.html">
-        <img src="favicon.ico" width="64" height="64" alt="KINO БАЗА logo">
+        <img src="favicon.png" width="64" height="64" alt="">
         <span>Фільми</span>
       </a>
     </p>
@@ -51,7 +79,9 @@
 
       <p id="notice" class="notice" role="status" hidden></p>
       <p id="details-status" role="status"></p>
-      <article class="item" aria-labelledby="item-title"></article>
+      <article class="item" aria-labelledby="item-title">
+        <h1 id="item-title">Фільм</h1>
+      </article>
 
         <!-- <nav class="toc" aria-label="На цій сторінці">
           <h2>На цій сторінці</h2>

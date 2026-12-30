@@ -2,19 +2,72 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <title>Film catalog | by Bachysh</title>
+  <title>Фільми — каталог фільмів і серіалів</title>
+  <meta name="description" content="Каталог фільмів і серіалів: комедії, фентезі, детективи, жахи та бойовики з пошуком, фільтрами й рейтингом.">
+  <link rel="canonical" href="https://pavlobachysh.github.io/ClientWeb_Lab2/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:title" content="Фільми — каталог фільмів і серіалів">
+  <meta property="og:description" content="Фільми й серіали з пошуком, фільтрами та рейтингом.">
+  <meta property="og:url" content="https://pavlobachysh.github.io/ClientWeb_Lab2/">
+  <meta property="og:image" content="https://pavlobachysh.github.io/ClientWeb_Lab2/images/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Каталог фільмів з можливістю додавання нових фільмів та сортування за різними критеріями.">
-  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.png" type="image/png">
   <link rel="stylesheet" href="css/main.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Каталог фільмів і серіалів",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "item": {
+          "@type": "Movie",
+          "name": "Dumb and Dumber",
+          "url": "https://pavlobachysh.github.io/ClientWeb_Lab2/details.html?id=m1",
+          "image": "https://pavlobachysh.github.io/ClientWeb_Lab2/images/m1-640.webp",
+          "datePublished": "1994"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "item": {
+          "@type": "Movie",
+          "name": "Interstellar",
+          "url": "https://pavlobachysh.github.io/ClientWeb_Lab2/details.html?id=m2",
+          "image": "https://pavlobachysh.github.io/ClientWeb_Lab2/images/m2-640.webp",
+          "datePublished": "2014"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "item": {
+          "@type": "TVSeries",
+          "name": "Дивні дива",
+          "url": "https://pavlobachysh.github.io/ClientWeb_Lab2/details.html?id=m14",
+          "image": "https://pavlobachysh.github.io/ClientWeb_Lab2/images/m14-640.webp",
+          "datePublished": "2016"
+        }
+      }
+    ]
+  }
+  </script>
+
 </head>
 <body>
-  <a class="skip-link" href="#content">До фільмів</a>
+  <a class="skip-link" href="#content">Перейти до змісту</a>
 
   <header class="site-header">
     <p class="site-header__brand">
       <a class="site-header__logo" href="index.html">
-        <img src="favicon.ico" width="64" height="64" alt="logo">
+        <img src="favicon.png" width="64" height="64" alt="" fetchpriority="high">
         Фільми
       </a>
     </p>
@@ -182,7 +235,7 @@
 
   <footer class="site-footer">
     <p class="site-footer__title">Фільми</p>
-    <nav aria-label="Основна навігація">
+    <nav aria-label="Основна навігація у підвалі">
       <ul class="site-footer__list">
         <li><a class="site-footer__link" href="index.html" aria-current="page">Каталог фільмів</a></li>
         <li><a class="site-footer__link" href="about.html">Про проєкт</a></li>
@@ -195,6 +248,5 @@
   </footer>
 
 <script type="module" src="js/main.js"></script>
-<script type="module" src="js/checks.js"></script>
 </body>
 </html>
