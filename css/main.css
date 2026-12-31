@@ -92,6 +92,23 @@
     --shadow-card:
       0 6px 20px -4px light-dark(rgb(14 24 45 / 0.12), rgb(0 0 0 / 0.65)),
       0 2px 6px -1px light-dark(rgb(14 24 45 / 0.06), rgb(0 0 0 / 0.45));
+
+    /* Рух: тривалості, криві та крок поступової затримки. */
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 400ms;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --stagger-step: 40ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-fast: 0ms;
+      --duration-normal: 0ms;
+      --duration-slow: 0ms;
+      --stagger-step: 0ms;
+    }
   }
 
   /* Типографіка документа. */
@@ -141,7 +158,7 @@
     color: var(--color-accent);
     text-decoration-thickness: 1px;
     text-underline-offset: 2px;
-    transition: color 0.15s ease;
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
   a:visited {
@@ -303,7 +320,7 @@
     font-weight: 700;
     box-shadow: var(--shadow-card);
     transform: translateY(-200%);
-    transition: transform 0.2s ease;
+    transition: transform var(--duration-fast) var(--ease-out);
   }
 
   .skip-link:focus,
@@ -377,7 +394,7 @@
 
   .site-header__logo img {
     border-radius: var(--radius-s);
-    transition: transform 0.25s ease;
+    transition: transform var(--duration-normal) var(--ease-out);
   }
 
   @media (hover: hover) {
@@ -414,7 +431,7 @@
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   }
 
   @media (hover: hover) {
@@ -510,7 +527,7 @@
     border-radius: var(--radius-l);
     background: var(--color-bg);
     color: var(--color-text);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
   }
 
   .site-search__input:focus {
@@ -540,7 +557,7 @@
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .button:active {
@@ -819,7 +836,10 @@
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   @media (hover: hover) {
@@ -1031,7 +1051,7 @@
     border-radius: var(--radius-m);
     background: var(--color-surface);
     box-shadow: var(--shadow-card);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+    transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
   }
 
   .card::before {
@@ -1070,7 +1090,7 @@
   .card__title-link {
     color: var(--color-text);
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
   @media (hover: hover) {
@@ -1093,7 +1113,7 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    transition: transform var(--duration-normal) var(--ease-out);
   }
 
   @media (hover: hover) {
@@ -1502,7 +1522,7 @@
     border-radius: var(--radius-m);
     background: var(--color-surface);
     box-shadow: 0 2px 6px rgb(38 25 17 / 0.04);
-    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .faq__item[open] {
@@ -1537,7 +1557,7 @@
     font-weight: 700;
     line-height: 1;
     flex-shrink: 0;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
   }
 
   .faq__item[open] > .faq__question::before {
@@ -1651,7 +1671,7 @@
     border-radius: var(--radius-s);
     background: var(--color-surface);
     color: var(--color-text);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .form textarea {
