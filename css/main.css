@@ -1807,6 +1807,86 @@
     visibility: hidden;
   }
 
+    /* Стани елементів */
+  .button:disabled,
+  .button[aria-disabled="true"] {
+    opacity: 0.6;
+    border-style: dashed;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* «У вибраному»: інший вигляд і позначка */
+  .button[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-accent);
+  }
+
+  .button[aria-pressed="true"]::before {
+    content: "✓" / "";
+    margin-inline-end: var(--space-xs);
+  }
+
+  .button[aria-expanded="true"],
+  .site-nav__toggle:has(+ .site-nav__list:popover-open) {
+    border-color: var(--color-accent);
+    background: var(--color-row);
+    text-decoration: underline;
+  }
+
+  .chip:has(.chip__input:checked)::before {
+    content: "✓" / "";
+    margin-inline-end: var(--space-xs);
+  }
+
+  .chip:active,
+  .pagination__list a:active,
+  .site-nav__link:active {
+    scale: 0.97;
+  }
+
+  .pagination__list a {
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .pagination__list a:hover {
+      background: var(--color-row);
+    }
+
+    .filters__control:hover,
+    .site-search__input:hover,
+    .form input:hover,
+    .form select:hover,
+    .form textarea:hover {
+      border-color: var(--color-accent);
+    }
+  }
+
+  .filters__control:disabled,
+  .form :is(input, select, textarea):disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Картка з фокусом усередині */
+  .card:has(:focus-visible) {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 2px var(--color-focus), var(--shadow-card);
+  }
+
+  [aria-busy="true"] {
+    cursor: progress;
+  }
+
+  /* Помилка поля має пріоритет над наведенням */
+  .form :is(input, select, textarea):user-invalid {
+    border-color: var(--color-error);
+  }
+
 }
 
   .form__field[hidden] {
