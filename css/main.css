@@ -76,6 +76,7 @@
     --color-focus: light-dark(#1d63dc, #64b5f6);
     --color-error: light-dark(#c92a2a, #ff8787);
     --color-row: light-dark(#e4eaf3, #162542);
+    --color-shine: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.2));
 
 
     /* Шкала відступів. */
@@ -1000,15 +1001,45 @@
     background: var(--color-border);
   }
 
-  .card--skeleton .card__media::after {
-    content: none;
-  }
-
   .skeleton {
     display: block;
+    position: relative;
+    overflow: hidden;
     border-radius: var(--radius-s);
     background: var(--color-border);
-    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--color-shine), transparent);
+    translate: -100% 0;
+    animation: shimmer 1.2s linear infinite;
+  }
+
+  @keyframes shimmer {
+    to {
+      translate: 100% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+    }
+  }
+
+  .catalog__item > .card:not(.card--skeleton) {
+    animation: card-in var(--duration-normal) var(--ease-out) both;
+    animation-delay: calc(var(--index, 0) * var(--stagger-step));
+  }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
   }
 
   .skeleton--title {
@@ -1024,18 +1055,6 @@
   .skeleton--price {
     inline-size: 40%;
     block-size: 1rem;
-  }
-
-  @keyframes skeleton-pulse {
-    50% {
-      opacity: 0.45;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .skeleton {
-      animation: none;
-    }
   }
 
   /* Картка фільму або серіалу. */

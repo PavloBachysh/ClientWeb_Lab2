@@ -19,11 +19,13 @@ export function createCard(
   template: HTMLTemplateElement,
   pageHref: string,
   eager = false,
+  index = 0,
 ): HTMLElement {
   const fragment = document.importNode(template.content, true);
   const card = requireElement(".card", HTMLElement, fragment);
 
   card.dataset.id = item.id;
+  card.style.setProperty("--index", String(Math.min(index, 8)));
   card.dataset.watched = String(item.watched);
   card.classList.add(item.watched ? "card--watched" : "card--unwatched");
 

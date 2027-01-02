@@ -395,10 +395,10 @@ function createRelatedSection(
 
   const list = document.createElement("ul");
   list.className = "catalog__list";
-  for (const other of related) {
+  for (const [index, other] of related.entries()) {
     const entry = document.createElement("li");
     entry.className = "catalog__item";
-    const card = createCard(other, template, document.baseURI);
+    const card = createCard(other, template, document.baseURI, false, index);
     for (const button of card.querySelectorAll("[data-action]")) {
       button.remove();
     }

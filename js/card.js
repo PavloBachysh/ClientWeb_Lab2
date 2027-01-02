@@ -1,10 +1,11 @@
 import { requireElement } from "./dom.js";
 import { buildImagePath, buildSrcset, CARD_SIZES, IMAGE_WIDTHS, } from "./images.js";
 import { buildDetailsUrl, formatCategory, formatDuration, formatItemRuntime, formatWatched, } from "./format.js";
-export function createCard(item, template, pageHref, eager = false) {
+export function createCard(item, template, pageHref, eager = false, index = 0) {
     const fragment = document.importNode(template.content, true);
     const card = requireElement(".card", HTMLElement, fragment);
     card.dataset.id = item.id;
+    card.style.setProperty("--index", String(Math.min(index, 8)));
     card.dataset.watched = String(item.watched);
     card.classList.add(item.watched ? "card--watched" : "card--unwatched");
     const detailsUrl = buildDetailsUrl(item.id, pageHref);
