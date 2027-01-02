@@ -1906,6 +1906,78 @@
     border-color: var(--color-error);
   }
 
+    /* Поява й зникнення */
+  dialog,
+  dialog::backdrop,
+  .notice,
+  .catalog__state,
+  .form-errors,
+  #edit-error {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--duration-normal) var(--ease-out),
+      translate var(--duration-normal) var(--ease-out),
+      display var(--duration-normal) allow-discrete,
+      overlay var(--duration-normal) allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+
+  dialog:not([open]),
+  dialog:not([open])::backdrop,
+  .notice[hidden],
+  .catalog__state[hidden],
+  .form-errors[hidden],
+  #edit-error[hidden] {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+
+  /* Меню анімуємо лише на вузькому екрані, де воно є popover */
+  @media (width < 40rem) {
+    .site-nav__list[popover],
+    .site-nav__list[popover]::backdrop {
+      transition:
+        opacity var(--duration-normal) var(--ease-out),
+        translate var(--duration-normal) var(--ease-out),
+        display var(--duration-normal) allow-discrete,
+        overlay var(--duration-normal) allow-discrete;
+    }
+
+    .site-nav__list[popover]:popover-open,
+    .site-nav__list[popover]:popover-open::backdrop {
+      opacity: 1;
+      translate: 0 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 1rem;
+      }
+    }
+
+    .site-nav__list[popover]:not(:popover-open),
+    .site-nav__list[popover]:not(:popover-open)::backdrop {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+
+  /* Поля «фільм / серіал» у формі (вимога варіанта) */
+  .form__field[data-type-group] {
+    transition:
+      opacity var(--duration-normal) var(--ease-out),
+      translate var(--duration-normal) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
 }
 
   .form__field[hidden] {
