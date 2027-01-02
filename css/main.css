@@ -1978,6 +1978,28 @@
     }
   }
 
+  .catalog__item {
+    view-transition-name: match-element;
+  }
+
+  /* Під час переходу не запускаємо повторно появу карток */
+  .catalog__list[data-updated] .card {
+    animation: none;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--duration-normal);
+    animation-timing-function: var(--ease-in-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+
 }
 
   .form__field[hidden] {

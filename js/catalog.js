@@ -21,6 +21,7 @@ export function renderCatalog(list, items, template, pageHref, view = {}) {
     const cards = items.map((item, index) => {
         const entry = document.createElement("li");
         entry.className = "catalog__item";
+        entry.style.viewTransitionName = `card-${CSS.escape(item.id)}`;
         const card = createCard(item, template, pageHref, index < 2, index);
         const titleLink = requireElement(".card__title-link", HTMLAnchorElement, card);
         titleLink.replaceChildren(...createHighlightedText(item.title, query));

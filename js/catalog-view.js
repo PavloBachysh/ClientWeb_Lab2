@@ -27,7 +27,9 @@ function showLoading(view) {
     view.list.hidden = false;
     view.list.setAttribute("aria-busy", "true");
     view.status.textContent = "Завантаження…";
-    view.list.replaceChildren(...Array.from({ length: SKELETON_COUNT }, () => createSkeleton()));
+    if (view.list.querySelector(".card:not(.card--skeleton)") === null) {
+        view.list.replaceChildren(...Array.from({ length: SKELETON_COUNT }, () => createSkeleton()));
+    }
 }
 function showSuccess(view, items, filter, total) {
     view.empty.hidden = true;
