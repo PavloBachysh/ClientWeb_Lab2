@@ -1,6 +1,7 @@
 import { requireElement } from "./dom.js";
 import { buildImagePath, buildSrcset, CARD_SIZES, IMAGE_WIDTHS, } from "./images.js";
 import { buildDetailsUrl, formatCategory, formatDuration, formatItemRuntime, formatWatched, } from "./format.js";
+import { setTransitionName } from "./motion.js";
 export function createCard(item, template, pageHref, eager = false, index = 0) {
     const fragment = document.importNode(template.content, true);
     const card = requireElement(".card", HTMLElement, fragment);
@@ -23,6 +24,7 @@ export function createCard(item, template, pageHref, eager = false, index = 0) {
     image.width = 640;
     image.height = 960;
     image.alt = item.imageAlt;
+    setTransitionName(image, item.id);
     image.addEventListener("error", () => {
         image.removeAttribute("srcset");
         image.removeAttribute("sizes");

@@ -21,6 +21,7 @@ import {
 } from "./images.js";
 import { updatePageMeta } from "./page-meta.js";
 import { applyItemJsonLd } from "./structured-data.js";
+import { setTransitionName } from "./motion.js";
 
 
 export function readItemId(search: string): string | null {
@@ -251,6 +252,7 @@ function createPoster(item: ItemType): HTMLElement {
   image.width = 480;
   image.height = 720;
   image.alt = altText;
+  setTransitionName(image, item.id);
   image.fetchPriority = "high";
   image.addEventListener(
     "error",

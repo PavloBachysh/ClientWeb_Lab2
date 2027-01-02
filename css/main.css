@@ -2013,3 +2013,13 @@
 @layer utilities {
   /* Порожній блок шару: окремі утиліти додаються лише за потреби. */
 }
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

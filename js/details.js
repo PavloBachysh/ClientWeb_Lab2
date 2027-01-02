@@ -3,6 +3,7 @@ import { createCard } from "./card.js";
 import { buildVariantPath, buildVariantSrcset, POSTER_SIZES, POSTER_WIDTHS, WIDE_MEDIA, WIDE_SIZES, WIDE_WIDTHS, } from "./images.js";
 import { updatePageMeta } from "./page-meta.js";
 import { applyItemJsonLd } from "./structured-data.js";
+import { setTransitionName } from "./motion.js";
 export function readItemId(search) {
     const value = new URLSearchParams(search).get("id");
     if (value === null) {
@@ -166,6 +167,7 @@ function createPoster(item) {
     image.width = 480;
     image.height = 720;
     image.alt = altText;
+    setTransitionName(image, item.id);
     image.fetchPriority = "high";
     image.addEventListener("error", () => {
         wideSource.remove();

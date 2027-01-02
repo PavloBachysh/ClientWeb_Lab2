@@ -13,6 +13,7 @@ import {
   formatWatched,
 } from "./format.js";
 import type { ItemType } from "./types/item.js";
+import { setTransitionName } from "./motion.js";
 
 export function createCard(
   item: ItemType,
@@ -46,6 +47,7 @@ export function createCard(
   image.width = 640;
   image.height = 960;
   image.alt = item.imageAlt;
+  setTransitionName(image, item.id);
   image.addEventListener(
     "error",
     () => {
